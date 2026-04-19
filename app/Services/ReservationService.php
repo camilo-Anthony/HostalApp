@@ -1,0 +1,262 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Reservation;
+use App\Models\ReservationGroup;
+use App\Models\Room;
+use App\Models\Stay;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use App\Exceptions\BusinessException;
+
+class ReservationService
+{
+    public function __construct(
+        private AvailabilityService $availability,
+        private AuditService $audit,
+        private CashRegisterService $cashService
+    ) {}
+
+    /**
+     * Crear una o más reservas (grupo).
+     */
+    public function createReservations(array $clientData, array $reservationsData, ?array $paymentData = null): ReservationGroup
+    {
+        return DB::transaction(function () use ($clientData, $reservationsData, $paymentData) {
+            $group = ReservationGroup::create([
+                'code' => 'RES-' . strtoupper(Str::random(6)),
+            ]);
+
+            $totalAmount = 0;
+            $reservations = [];
+
+            foreach ($reservationsData as $resData) {
+                // Bloqueo pesimista para prevenir concurrencia y sobre-venta de la habitación
+                $room = Room::lockForUpdate()->findOrFail($resData['room_id']);
+
+                if (!$this->availability->isAvailable($room->id, $resData['check_in_date'], $resData['check_out_date'])) {
+                    throw new BusinessException("La habitación {$room->number} no está disponible en las fechas solicitadas.");
+                }
+
+                $nights = max(1, \Carbon\Carbon::parse($resData['check_in_date'])->diffInDays(\Carbon\Carbon::parse($resData['check_out_date'])));
+                $price = $resData['price_per_night'] ?? $room->price_per_night;
+                $total = $price * $nights;
+                $totalAmount += $total;
+
+                $reservation = $group->reservations()->create([
+                    'room_id' => $room->id,
+                    'client_name' => $clientData['name'],
+                    'client_phone' => $clientData['phone'] ?? null,
+                    'client_dni' => $clientData['dni'] ?? null,
+                    'room_number_snapshot' => $room->number,
+                    'check_in_date' => $resData['check_in_date'],
+                    'check_out_date' => $resData['check_out_date'],
+                    'price_per_night' => $price,
+                    'total' => $total,
+                    'status' => 'pending',
+                    'created_by' => auth()->id(),
+                ]);
+
+                $reservations[] = $reservation;
+                $this->audit->log('created', 'reservations', $reservation);
+            }
+
+            // Registrar pago inicial si lo hay (distribuido o aplicado al grupo, pero para simplificar, se aplica a la primera reserva o al grupo. Como polymorphic, requerirá asignarlo a una o varias reservas.
+            // Para PMS single-tenant, aplicamos el pago a la primera reserva del grupo para que quede constancia, 
+            // ya que un grupo de reservas no es 'payable' en la DB actual, solo Reservation.
+            if ($paymentData && count($reservations) > 0) {
+                // Lo aplicamos todo a la primera reserva por simplicidad, o lo podemos distribuir inteligentemente.
+                // Como las reservas actualizan su estado solo basadas en su propio pago, 
+                // distribuiremos el pago hasta cubrir cada reserva.
+                $remainingPayment = $paymentData['amount'];
+                foreach ($reservations as $res) {
+                    if ($remainingPayment <= 0) break;
+                    
+                    $amountToApply = min($remainingPayment, $res->total);
+                    
+                    // Si es la última reserva y sobra dinero, lo metemos todo aquí (aunque sería un overpayment)
+                    if ($res->id === end($reservations)->id && $remainingPayment > 0) {
+                        $amountToApply = $remainingPayment;
+                    }
+
+                    $this->cashService->registerIncome(
+                        $res,
+                        $amountToApply,
+                        $paymentData['method'],
+                        $paymentData['reference'] ?? null,
+                        'Pago de grupo'
+                    );
+                    
+                    $remainingPayment -= $amountToApply;
+                    $res->syncStatus();
+                }
+            }
+
+            return $group;
+        });
+    }
+
+    /**
+     * Cancelar reserva
+     */
+    public function cancelReservation(Reservation $reservation): void
+    {
+        if (in_array($reservation->status, ['cancelled', 'converted'])) {
+            throw new BusinessException("La reserva ya está en estado {$reservation->status}.");
+        }
+
+        // Solo reservas sin pago pueden cancelarse (doc: 05_Reservas)
+        if ($reservation->totalPaid() > 0) {
+            throw new BusinessException(
+                'No se puede cancelar una reserva con pagos registrados (S/ ' 
+                . number_format($reservation->totalPaid(), 2) 
+                . '). Gestione la devolución manualmente antes de cancelar.'
+            );
+        }
+
+        $oldStatus = $reservation->status;
+        $reservation->update(['status' => 'cancelled']);
+        
+        $this->audit->log('cancelled', 'reservations', $reservation, ['status' => $oldStatus], ['status' => 'cancelled']);
+    }
+
+    /**
+     * Convertir reserva en estadía (Hacer Check-in desde reserva)
+     */
+    public function convertToStay(Reservation $reservation, array $stayData): Stay
+    {
+        return DB::transaction(function () use ($reservation, $stayData) {
+            if (in_array($reservation->status, ['cancelled', 'converted'])) {
+                throw new BusinessException("No se puede hacer el check-in de una reserva cancelada o ya convertida.");
+            }
+
+            $room = Room::findOrFail($reservation->room_id);
+
+            // Validar disponibilidad temporal completa (doc: 04_Huespedes)
+            $checkIn = $stayData['check_in_at'] ?? now()->toDateTimeString();
+            $checkOut = $stayData['estimated_checkout_at'] 
+                ?? \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12)->toDateTimeString();
+
+            if (!$this->availability->isAvailable(
+                $room->id, $checkIn, $checkOut,
+                excludeReservationId: $reservation->id
+            )) {
+                throw new BusinessException(
+                    "La habitación {$room->number} ya no está disponible en las fechas solicitadas. "
+                    . "Verifique conflictos con otras estadías o mantenimientos."
+                );
+            }
+
+            // Bloquear si la habitación está en mantenimiento (bloqueo operativo duro)
+            if ($room->status === 'maintenance') {
+                throw new BusinessException("La habitación {$room->number} está en mantenimiento y no puede asignarse. Retire el mantenimiento primero.");
+            }
+
+            // Crear la estadía base
+            $observations = $stayData['observations'] ?? "Check-in desde reserva #{$reservation->id}";
+            
+            // Si estaba en limpieza, anotar en observaciones
+            if ($room->status === 'cleaning') {
+                $observations .= " | ⚠ Habitación estaba en estado limpieza al momento del check-in.";
+            }
+
+            $stay = Stay::create([
+                'stay_group_id' => null,
+                'room_id' => $reservation->room_id,
+                'reservation_id' => $reservation->id,
+                'guest_name' => $stayData['guest_name'] ?? $reservation->client_name,
+                'guest_dni' => $stayData['guest_dni'] ?? $reservation->client_dni,
+                'guest_phone' => $stayData['guest_phone'] ?? $reservation->client_phone,
+                'room_number_snapshot' => $reservation->room_number_snapshot,
+                'check_in_at' => $stayData['check_in_at'] ?? now(),
+                'estimated_checkout_at' => $stayData['estimated_checkout_at'] ?? \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12),
+                'price_per_night' => $reservation->price_per_night,
+                'observations' => $observations,
+                'status' => 'active',
+                'created_by' => auth()->id(),
+            ]);
+
+            // Traspasar pagos de la reserva a la estadía
+            foreach ($reservation->cashMovements as $payment) {
+                $payment->update([
+                    'payable_type' => Stay::class,
+                    'payable_id' => $stay->id,
+                    'notes' => trim($payment->notes . "\n(Transferido desde reserva #{$reservation->id})")
+                ]);
+            }
+
+            $reservation->update(['status' => 'converted']);
+            
+            // Habitación → occupied (sin importar si venía de available o cleaning)
+            $room->update(['status' => 'occupied']);
+
+            $this->audit->log('converted_to_stay', 'reservations', $reservation);
+            $this->audit->log('created', 'stays', $stay);
+
+            return $stay;
+        });
+    }
+
+    /**
+     * Update an existing reservation's dates or room.
+     */
+    public function updateReservation(Reservation $reservation, array $data): Reservation
+    {
+        return DB::transaction(function () use ($reservation, $data) {
+            if (in_array($reservation->status, ['cancelled', 'converted'])) {
+                throw new BusinessException('No se puede modificar una reserva que ya está cancelada o convertida.');
+            }
+
+            $room = Room::lockForUpdate()->findOrFail($data['room_id']);
+
+            // Validar disponibilidad temporal excluyendo la reserva actual
+            if (!$this->availability->isAvailable(
+                $room->id, $data['check_in_date'], $data['check_out_date'],
+                excludeReservationId: $reservation->id
+            )) {
+                throw new BusinessException("La habitación {$room->number} no está disponible en las nuevas fechas solicitadas.");
+            }
+
+            $nights = max(1, \Carbon\Carbon::parse($data['check_in_date'])->diffInDays(\Carbon\Carbon::parse($data['check_out_date'])));
+            $price = $data['price_per_night'] ?? $reservation->price_per_night;
+            $newTotal = $price * $nights;
+
+            // Validar que el nuevo total no sea menor a lo que ya han pagado
+            if ($newTotal < $reservation->totalPaid()) {
+                throw new BusinessException(
+                    'No se puede modificar. El nuevo total (S/ ' . number_format($newTotal, 2) . 
+                    ') es menor a lo ya pagado (S/ ' . number_format($reservation->totalPaid(), 2) . 
+                    '). Gestione la devolución antes de reducir los días u otorgar un cuarto más barato.'
+                );
+            }
+
+            $oldState = [
+                'room_number_snapshot' => $reservation->room_number_snapshot,
+                'check_in_date' => $reservation->check_in_date->toDateString(),
+                'check_out_date' => $reservation->check_out_date->toDateString(),
+                'total' => $reservation->total
+            ];
+
+            $reservation->update([
+                'room_id' => $room->id,
+                'room_number_snapshot' => $room->number,
+                'check_in_date' => $data['check_in_date'],
+                'check_out_date' => $data['check_out_date'],
+                'price_per_night' => $price,
+                'total' => $newTotal,
+            ]);
+
+            $reservation->syncStatus();
+
+            $this->audit->log('updated', 'reservations', $reservation, $oldState, [
+                'room_number_snapshot' => $reservation->room_number_snapshot,
+                'check_in_date' => $reservation->check_in_date->toDateString(),
+                'check_out_date' => $reservation->check_out_date->toDateString(),
+                'total' => $reservation->total
+            ]);
+
+            return $reservation->fresh();
+        });
+    }
+}

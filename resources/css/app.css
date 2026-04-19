@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@source "../views";
+@source "../../app";
+@import "@fontsource/plus-jakarta-sans";
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+
+    --color-hostal-bg: var(--bg);
+    --color-hostal-surface: var(--surface);
+    --color-hostal-border: var(--border);
+    --color-hostal-elevated: var(--elevated);
+    --color-hostal-text: var(--text);
+    --color-hostal-muted: var(--muted);
+
+    --color-hostal-bodybg: var(--bodybg);
+
+    --color-hostal-primary: var(--primary);
+    --color-hostal-primary-soft: var(--primary-soft);
+    --color-hostal-accent: var(--accent);
+    --color-hostal-success: var(--success);
+    --color-hostal-success-soft: var(--success-soft);
+    --color-hostal-danger: var(--danger);
+    --color-hostal-danger-soft: var(--danger-soft);
+    --color-hostal-warning: var(--warning);
+    --color-hostal-warning-soft: var(--warning-soft);
+    --color-hostal-info: var(--info);
+
+    /* Estándar Tipográfico Dashboard */
+    --text-2xs: 0.65rem;
+    --text-xs: 0.75rem;
+    --text-sm: 0.85rem;
+    --text-base: 0.95rem;
+}
+
+:root {
+    /* Dark Mode Default (Obsidian) */
+    --bodybg: #000000;
+    --bg: #09090b;
+    --surface: #18181b;
+    --border: #27272a;
+    --elevated: #3f3f46;
+    --text: #e4e4e7;
+    --muted: #a1a1aa;
+
+    /* Semantic Branding (Dark/Obsidian) */
+    --primary: #3b82f6;
+    --primary-soft: #1e3a8a;
+    --accent: #38bdf8;
+    --success: #22c55e;
+    --success-soft: #064e3b;
+    --danger: #ef4444;
+    --danger-soft: #450a0a;
+    --warning: #f59e0b;
+    --warning-soft: #451a03;
+    --info: #8b5cf6;
+}
+
+.light {
+    /* Light Mode Overrides */
+    --bodybg: #e2e8f0;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --elevated: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+
+    /* Semantic Branding (Light) */
+    --primary: #2563eb;
+    --primary-soft: #dbeafe;
+    --accent: #0ea5e9;
+    --success: #16a34a;
+    --success-soft: #dcfce7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --info: #7c3aed;
+}
+
+/* Mata todas las transiciones durante cambio de tema */
+html.disable-transitions,
+html.disable-transitions *,
+html.disable-transitions *::before,
+html.disable-transitions *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+}
+
+/* Global resets and layout utilities for Framed Workspace */
+body {
+    background-color: var(--color-hostal-bodybg);
+    color: var(--color-hostal-text);
+    font-family: var(--font-sans);
+}
+
+/* Scrollbar styling for dark theme */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-hostal-border);
+    border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-hostal-elevated);
+}
+
+/* Sidebar nav: hidden scrollbar, visible on hover, positioned on left edge */
+#sidebar-nav {
+    scrollbar-width: none;
+    direction: rtl;
+}
+
+#sidebar-nav>* {
+    direction: ltr;
+}
+
+#sidebar-nav::-webkit-scrollbar {
+    width: 0;
+}
+
+#sidebar-nav:hover {
+    scrollbar-width: none;
+    scrollbar-color: var(--color-hostal-border) transparent;
+}
+
+#sidebar-nav:hover::-webkit-scrollbar {
+    width: 4px;
+}
+
+#sidebar-nav:hover::-webkit-scrollbar-thumb {
+    background: var(--color-hostal-border);
+    border-radius: 2px;
+}
