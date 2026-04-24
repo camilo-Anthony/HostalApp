@@ -19,7 +19,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('room_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('stay_group_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('reservation_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedBigInteger('reservation_id')->nullable();
             $table->string('guest_dni');
             $table->string('guest_name');
             $table->string('guest_phone')->nullable();

@@ -31,6 +31,11 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
+
+        // Add deferred FK: stays.reservation_id → reservations.id
+        Schema::table('stays', function (Blueprint $table) {
+            $table->foreign('reservation_id')->references('id')->on('reservations')->nullOnDelete();
+        });
     }
 
     public function down(): void

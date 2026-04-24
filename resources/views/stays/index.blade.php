@@ -131,9 +131,16 @@
                         <x-badge variant="{{ $var }}">{{ $labelMap[$stay->status] ?? ucfirst($stay->status) }}</x-badge>
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-right">
-                        <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </a>
+                        <div class="flex items-center justify-end gap-1.5">
+                            @if($stay->stay_group_id)
+                                <a href="{{ route('stays.group-show', $stay->group) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-primary/10 border border-hostal-primary/30 text-hostal-primary hover:bg-hostal-primary/20 transition-colors" title="Panel Grupal">
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                </a>
+                            @endif
+                            <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors" title="Ver Estadía">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 @empty

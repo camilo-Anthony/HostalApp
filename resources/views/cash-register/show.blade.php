@@ -14,6 +14,11 @@
         <x-badge variant="{{ $cashRegister->status === 'closed' ? 'secondary' : 'success' }}">
             {{ $cashRegister->status === 'closed' ? 'CERRADA' : 'ACTIVA' }}
         </x-badge>
+        @if($cashRegister->status === 'closed')
+            <x-button variant="primary" href="{{ route('cash-register.report', $cashRegister) }}" icon="file-bar-chart">
+                Reporte
+            </x-button>
+        @endif
         <x-button variant="secondary" href="{{ route('cash-register.history') }}" icon="arrow-left">
             Volver al Historial
         </x-button>

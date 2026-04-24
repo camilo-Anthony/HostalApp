@@ -39,8 +39,11 @@ class AuroraBillingService
             ];
         }
 
-        $receipt->load(['stay.sales.items', 'stay.room']);
-        $stay = $receipt->stay;
+        $receipt->load(['stay.sales.items', 'stay.room', 'stayGroup.stays.sales.items', 'stayGroup.stays.room']);
+        
+        $staysForItems = $receipt->stay_group_id && $receipt->stayGroup 
+            ? $receipt->stayGroup->stays->where('status', '!=', 'cancelled')
+            : collect([$receipt->stay]);
 
         // --- Determinar tipo de documento del cliente ---
         $clienteDocTipo = '-'; // Varios (sin documento)
@@ -58,45 +61,49 @@ class AuroraBillingService
         // --- Construir Items ---
         $items = [];
 
-        // Item 1: Servicio de Hospedaje
-        $totalHospedaje = $stay->totalAmount();
-        $subtotalHospedaje = round($totalHospedaje / Receipt::IGV_FACTOR, 2);
-        $igvHospedaje = round($totalHospedaje - $subtotalHospedaje, 2);
+        foreach ($staysForItems as $stay) {
+            // Item: Servicio de Hospedaje
+            $totalHospedaje = $stay->totalAmount();
+            if ($totalHospedaje > 0) {
+                $subtotalHospedaje = round($totalHospedaje / Receipt::IGV_FACTOR, 2);
+                $igvHospedaje = round($totalHospedaje - $subtotalHospedaje, 2);
 
-        $items[] = [
-            'unidad_de_medida' => 'ZZ',  // Servicios
-            'codigo' => 'HOSP001',
-            'descripcion' => "Servicio de Hospedaje - Hab. {$stay->room_number_snapshot} ({$stay->totalNights()} noches x S/ " . number_format((float)$stay->price_per_night, 2) . ")",
-            'cantidad' => $stay->totalNights(),
-            'valor_unitario' => round((float)$stay->price_per_night / Receipt::IGV_FACTOR, 2),
-            'precio_unitario' => round((float)$stay->price_per_night, 2),
-            'subtotal' => $subtotalHospedaje,
-            'tipo_de_igv' => '10', // Gravado - Operación Onerosa
-            'igv' => $igvHospedaje,
-            'total' => round($totalHospedaje, 2),
-        ];
+                $items[] = [
+                    'unidad_de_medida' => 'ZZ',  // Servicios
+                    'codigo' => 'HOSP001',
+                    'descripcion' => "Servicio de Hospedaje - Hab. {$stay->room_number_snapshot} ({$stay->totalNights()} noches x S/ " . number_format((float)$stay->price_per_night, 2) . ")",
+                    'cantidad' => $stay->totalNights() ?: 1,
+                    'valor_unitario' => round((float)$stay->price_per_night / Receipt::IGV_FACTOR, 2),
+                    'precio_unitario' => round((float)$stay->price_per_night, 2),
+                    'subtotal' => $subtotalHospedaje,
+                    'tipo_de_igv' => '10', // Gravado - Operación Onerosa
+                    'igv' => $igvHospedaje,
+                    'total' => round($totalHospedaje, 2),
+                ];
+            }
 
-        // Items adicionales: Consumos de Tienda
-        if ($stay->sales && $stay->sales->count() > 0) {
-            foreach ($stay->sales as $sale) {
-                if ($sale->items) {
-                    foreach ($sale->items as $saleItem) {
-                        $totalItem = round((float)$saleItem->subtotal, 2);
-                        $subtotalItem = round($totalItem / Receipt::IGV_FACTOR, 2);
-                        $igvItem = round($totalItem - $subtotalItem, 2);
+            // Items adicionales: Consumos de Tienda
+            if ($stay->sales && $stay->sales->count() > 0) {
+                foreach ($stay->sales as $sale) {
+                    if ($sale->items) {
+                        foreach ($sale->items as $saleItem) {
+                            $totalItem = round((float)$saleItem->subtotal, 2);
+                            $subtotalItem = round($totalItem / Receipt::IGV_FACTOR, 2);
+                            $igvItem = round($totalItem - $subtotalItem, 2);
 
-                        $items[] = [
-                            'unidad_de_medida' => 'NIU', // Bienes (unidad)
-                            'codigo' => 'PROD' . str_pad($saleItem->product_id ?? 0, 3, '0', STR_PAD_LEFT),
-                            'descripcion' => $saleItem->product_name_snapshot ?? 'Producto',
-                            'cantidad' => (int)$saleItem->quantity,
-                            'valor_unitario' => round(((float)$saleItem->unit_price) / Receipt::IGV_FACTOR, 2),
-                            'precio_unitario' => round((float)$saleItem->unit_price, 2),
-                            'subtotal' => $subtotalItem,
-                            'tipo_de_igv' => '10',
-                            'igv' => $igvItem,
-                            'total' => $totalItem,
-                        ];
+                            $items[] = [
+                                'unidad_de_medida' => 'NIU', // Bienes (unidad)
+                                'codigo' => 'PROD' . str_pad($saleItem->product_id ?? 0, 3, '0', STR_PAD_LEFT),
+                                'descripcion' => $saleItem->product_name_snapshot ?? 'Producto',
+                                'cantidad' => (int)$saleItem->quantity,
+                                'valor_unitario' => round(((float)$saleItem->unit_price) / Receipt::IGV_FACTOR, 2),
+                                'precio_unitario' => round((float)$saleItem->unit_price, 2),
+                                'subtotal' => $subtotalItem,
+                                'tipo_de_igv' => '10',
+                                'igv' => $igvItem,
+                                'total' => $totalItem,
+                            ];
+                        }
                     }
                 }
             }

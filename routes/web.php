@@ -7,6 +7,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\StayController;
+use App\Http\Controllers\ReservationController;
 use Illuminate\Support\Facades\Route;
 
 // --- Auth (público) ---
@@ -38,21 +39,33 @@ Route::middleware('auth')->group(function () {
     Route::post('/stays/{stay}/extend', [StayController::class, 'extend'])->name('stays.extend');
     Route::post('/stays/{stay}/payment', [StayController::class, 'addPayment'])->name('stays.payment');
     Route::post('/stays/{stay}/checkout', [StayController::class, 'checkout'])->name('stays.checkout');
+    Route::get('/stays/group/{group}', [StayController::class, 'showGroup'])->name('stays.group-show');
+    Route::post('/stays/group/{group}/payment', [StayController::class, 'groupPayment'])->name('stays.group-payment');
+    Route::post('/stays/group/{group}/extend', [StayController::class, 'groupExtend'])->name('stays.group-extend');
+    Route::post('/stays/group/{group}/checkout', [StayController::class, 'groupCheckout'])->name('stays.group-checkout');
 
     // API: Lógica de Día Operativo (SSOT) — el frontend solo consume, nunca calcula
     Route::get('/api/stays/calculate-nights', [StayController::class, 'apiCalculateNights'])->name('api.stays.calculate-nights');
     Route::get('/api/stays/suggest-checkout', [StayController::class, 'apiSuggestCheckout'])->name('api.stays.suggest-checkout');
 
     // Reservas
-    Route::get('/reservations/calendar', [\App\Http\Controllers\ReservationController::class, 'calendar'])->name('reservations.calendar');
-    Route::get('/reservations', [\App\Http\Controllers\ReservationController::class, 'index'])->name('reservations.index');
-    Route::get('/reservations/create', [\App\Http\Controllers\ReservationController::class, 'create'])->name('reservations.create');
-    Route::post('/reservations', [\App\Http\Controllers\ReservationController::class, 'store'])->name('reservations.store');
-    Route::get('/reservations/{reservation}', [\App\Http\Controllers\ReservationController::class, 'show'])->name('reservations.show');
-    Route::put('/reservations/{reservation}', [\App\Http\Controllers\ReservationController::class, 'update'])->name('reservations.update');
-    Route::post('/reservations/{reservation}/payment', [\App\Http\Controllers\ReservationController::class, 'addPayment'])->name('reservations.payment');
-    Route::delete('/reservations/{reservation}/cancel', [\App\Http\Controllers\ReservationController::class, 'cancel'])->name('reservations.cancel');
-    Route::post('/reservations/{reservation}/convert', [\App\Http\Controllers\ReservationController::class, 'convertToStay'])->name('reservations.convert');
+    Route::get('/reservations/calendar', [ReservationController::class, 'calendar'])->name('reservations.calendar');
+    Route::get('/reservations', [ReservationController::class, 'index'])->name('reservations.index');
+    Route::get('/reservations/create', [ReservationController::class, 'create'])->name('reservations.create');
+    Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
+    Route::get('/reservations/group/{group}', [ReservationController::class, 'showGroup'])->name('reservations.group-show');
+    Route::prefix('reservations')->group(function () {
+        Route::post('group/{group}/shift-dates', [ReservationController::class, 'groupShiftDates'])->name('reservations.group-shift-dates');
+        Route::post('group/{group}/add-room', [ReservationController::class, 'groupAddRoom'])->name('reservations.group-add-room');
+        Route::post('group/{group}/payment', [ReservationController::class, 'groupPayment'])->name('reservations.group-payment');
+        Route::post('group/{group}/convert', [ReservationController::class, 'groupConvert'])->name('reservations.group-convert');
+        Route::post('group/{group}/cancel', [ReservationController::class, 'groupCancel'])->name('reservations.group-cancel');
+    });
+    Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
+    Route::put('/reservations/{reservation}', [ReservationController::class, 'update'])->name('reservations.update');
+    Route::post('/reservations/{reservation}/payment', [ReservationController::class, 'addPayment'])->name('reservations.payment');
+    Route::delete('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
+    Route::post('/reservations/{reservation}/convert', [ReservationController::class, 'convertToStay'])->name('reservations.convert');
 
     // API: Sugerencia de checkout para reservas (SSOT)
     Route::get('/api/reservations/suggest-checkout', [\App\Http\Controllers\ReservationController::class, 'apiSuggestCheckout'])->name('api.reservations.suggest-checkout');
@@ -62,10 +75,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/cash-register/open', [\App\Http\Controllers\CashRegisterController::class, 'open'])->name('cash-register.open');
     Route::post('/cash-register/close', [\App\Http\Controllers\CashRegisterController::class, 'close'])->name('cash-register.close');
     Route::get('/cash-register/history', [\App\Http\Controllers\CashRegisterController::class, 'history'])->name('cash-register.history');
+    Route::get('/cash-register/{cashRegister}/report', [\App\Http\Controllers\CashRegisterController::class, 'report'])->name('cash-register.report');
     Route::get('/cash-register/{cashRegister}', [\App\Http\Controllers\CashRegisterController::class, 'show'])->name('cash-register.show');
 
-    // Egresos (Movido a Solo Admin)
-    
+
     // Tienda: Productos
     Route::get('/products', [\App\Http\Controllers\ProductController::class, 'index'])->name('products.index');
     Route::post('/products', [\App\Http\Controllers\ProductController::class, 'store'])->name('products.store');
@@ -107,10 +120,7 @@ Route::middleware('auth')->group(function () {
         // Auditoría
         Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
         
-        // Egresos (Solo Admin)
-        Route::get('/expenses', [\App\Http\Controllers\ExpenseController::class, 'index'])->name('expenses.index');
-        Route::post('/expenses', [\App\Http\Controllers\ExpenseController::class, 'store'])->name('expenses.store');
-        
+
         // Anular Comprobantes (Solo Admin)
         Route::patch('/receipts/{receipt}/annul', [\App\Http\Controllers\ReceiptController::class, 'annul'])->name('receipts.annul');
     });

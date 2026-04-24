@@ -52,34 +52,22 @@
     <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
         
         @if($stay->stay_group_id)
-            <x-card noPadding class="border-hostal-primary/30 bg-hostal-primary/5 shadow-md">
-                <div class="p-4 border-b border-hostal-primary/20 flex justify-between items-center bg-hostal-bg/50">
-                    <h3 class="font-bold text-sm text-hostal-primary uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4 text-hostal-primary"></i> Estadía Grupal: {{ $stay->group->code }}
-                    </h3>
-                    <span class="text-2xs font-semibold text-hostal-muted uppercase bg-hostal-bg px-2 py-1 rounded border border-hostal-border">
-                        {{ $stay->group->stays->where('status', '!=', 'cancelled')->count() }} Habitaciones
-                    </span>
-                </div>
-                <div class="p-4">
-                    <p class="text-xs text-hostal-muted mb-3 flex items-center gap-2">
-                        <i data-lucide="info" class="w-3.5 h-3.5 text-hostal-primary"></i>
-                        Esta habitación forma parte de un registro múltiple. Otras habitaciones vinculadas:
-                    </p>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach($stay->group->stays->sortBy('room_number_snapshot') as $gStay)
-                            @if($gStay->id !== $stay->id)
-                                <a href="{{ route('stays.show', $gStay) }}" 
-                                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-hostal-bg border border-hostal-border text-sm hover:border-hostal-primary hover:text-white transition-all group shadow-sm">
-                                    <span class="font-bold text-hostal-text group-hover:text-white">{{ $gStay->room_number_snapshot }}</span>
-                                    <span class="text-xs text-hostal-muted group-hover:text-white/80 truncate max-w-[120px]">{{ $gStay->guest_name }}</span>
-                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
-                                </a>
-                            @endif
-                        @endforeach
+            <a href="{{ route('stays.group-show', $stay->group) }}"
+               class="flex items-center justify-between p-4 rounded-xl border border-hostal-primary/30 bg-hostal-primary/5 hover:bg-hostal-primary/10 transition-colors shadow-sm group">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-hostal-primary/20 rounded-lg flex items-center justify-center">
+                        <i data-lucide="users" class="w-4 h-4 text-hostal-primary"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-hostal-primary">Grupo: {{ $stay->group->code }}</p>
+                        <p class="text-xs text-hostal-muted">{{ $stay->group->stays->where('status', '!=', 'cancelled')->count() }} habitaciones vinculadas</p>
                     </div>
                 </div>
-            </x-card>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-hostal-muted group-hover:text-white transition-colors">Ver Panel Grupal</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-hostal-muted group-hover:text-white transition-colors"></i>
+                </div>
+            </a>
         @endif
 
         {{-- Stay Card --}}
@@ -125,9 +113,9 @@
                     <p class="text-sm text-hostal-text font-medium">{{ $stay->check_in_at->format('d M. H:i') }}</p>
                 </div>
                 <div class="col-span-2 md:col-span-1">
-                    <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Salida (Est.)</p>
+                    <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Salida @if($stay->status === 'finished') (Real) @else (Est.) @endif</p>
                     <p class="text-sm font-medium {{ $stay->isActive() && $stay->estimated_checkout_at->isPast() ? 'text-hostal-danger' : 'text-hostal-text' }}">
-                        {{ $stay->estimated_checkout_at->format('d M. H:i') }}
+                        {{ $stay->status === 'finished' ? ($stay->actual_checkout_at?->format('d M. H:i') ?? $stay->estimated_checkout_at->format('d M. H:i')) : $stay->estimated_checkout_at->format('d M. H:i') }}
                     </p>
                 </div>
 
@@ -456,10 +444,27 @@
             @endif
 
             @if($stay->status === 'finished')
-                <x-button variant="{{ $stay->receipts->where('status', 'issued')->count() === 0 ? 'primary' : 'secondary' }}" 
-                          class="w-full pt-4 border-t border-hostal-border" href="{{ route('receipts.create', ['stay_id' => $stay->id]) }}">
-                    <i data-lucide="receipt"></i> Emitir Comprobante (Boleta/Fac)
-                </x-button>
+                @php
+                    $groupReceipts = $stay->group ? $stay->group->receipts : collect();
+                    $activeGroupReceipt = $groupReceipts->where('status', 'issued')->first();
+                @endphp
+
+                @if($activeGroupReceipt)
+                    <div class="p-3 mt-4 bg-hostal-bg border border-hostal-border rounded-lg flex items-start gap-2.5">
+                        <i data-lucide="alert-circle" class="w-4 h-4 text-hostal-danger mt-0.5"></i>
+                        <p class="text-xs text-hostal-muted leading-relaxed">
+                            Esta habitación está facturada en un comprobante <strong>Grupal</strong>. Para emitir de forma individual, primero debe anular el recibo grupal.
+                        </p>
+                    </div>
+                    <div class="pointer-events-none opacity-50 pt-3">
+                        <x-button type="button" variant="primary" class="w-full border-t border-hostal-border" icon="file-text">Emitir Comprobante</x-button>
+                    </div>
+                @else
+                    <x-button variant="{{ $stay->receipts->where('status', 'issued')->count() === 0 ? 'primary' : 'secondary' }}" 
+                              class="w-full pt-4 border-t border-hostal-border" href="{{ route('receipts.create', ['stay_id' => $stay->id]) }}">
+                        <i data-lucide="receipt"></i> Emitir Comprobante (Boleta/Fac)
+                    </x-button>
+                @endif
             @else
                 <div class="text-center bg-hostal-surface p-3 rounded-lg border border-hostal-border border-dashed">
                     <p class="text-xs text-hostal-muted uppercase tracking-wider font-semibold">Emisión de CPE habilitada al Liquidar y cerrar Salida.</p>

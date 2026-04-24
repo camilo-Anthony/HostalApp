@@ -86,6 +86,31 @@ class DashboardController extends Controller
         // Caja activa
         $activeCash = CashRegister::open()->first();
 
+        // --- Nuevas Métricas Financieras y Rendimiento ---
+        // 1. RevPAR (Revenue Per Available Room)
+        $totalRooms = max($roomStats['total'], 1);
+        $todayRevPAR = $todayIncome / $totalRooms;
+        $daysInMonth = now()->day;
+        $monthRevPAR = $monthIncome / ($totalRooms * $daysInMonth);
+
+        // 2. Ocupación Histórica (Últimos 7 días)
+        $occupancyHistory = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->toDateString();
+            $occupied = Stay::whereDate('check_in_at', '<=', $date)
+                ->where(function($q) use ($date) {
+                    $q->whereDate('actual_checkout_at', '>=', $date)
+                      ->orWhereNull('actual_checkout_at');
+                })->count();
+            
+            $rate = $roomStats['total'] > 0 ? round(($occupied / $roomStats['total']) * 100) : 0;
+            $occupancyHistory[] = [
+                'date' => now()->subDays($i)->format('d M'),
+                'rate' => $rate,
+                'occupied' => $occupied
+            ];
+        }
+
         return view('dashboard.index', compact(
             'roomStats', 'occupancyRate',
             'activeStaysCount', 'todayCheckIns', 'todayCheckOuts', 'overdueStays',
@@ -94,7 +119,8 @@ class DashboardController extends Controller
             'todayIncome', 'todayExpenses', 'todaySales',
             'monthIncome', 'monthExpenses',
             'incomeByMethod', 'activeCash',
-            'settlementsPending', 'totalSettlementsToRefund', 'totalSettlementsToCollect'
+            'settlementsPending', 'totalSettlementsToRefund', 'totalSettlementsToCollect',
+            'todayRevPAR', 'monthRevPAR', 'occupancyHistory'
         ));
     }
 }

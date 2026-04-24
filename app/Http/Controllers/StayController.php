@@ -101,64 +101,62 @@ class StayController extends Controller
 
         $data = $request->validate($rules);
 
-            $guestData = [
-                'guest_name' => $data['guest_name'],
-                'guest_dni' => $data['guest_dni'],
-                'guest_phone' => $data['guest_phone'],
-                'check_in_at' => $data['check_in_at'],
-                'estimated_checkout_at' => $data['estimated_checkout_at'],
-                'observations' => $data['observations'] ?? null,
+        $guestData = [
+            'guest_name' => $data['guest_name'],
+            'guest_dni' => $data['guest_dni'],
+            'guest_phone' => $data['guest_phone'],
+            'check_in_at' => $data['check_in_at'],
+            'estimated_checkout_at' => $data['estimated_checkout_at'],
+            'observations' => $data['observations'] ?? null,
+        ];
+
+        // Normalize single room to array format
+        $rooms = $request->has('rooms') ? $data['rooms'] : [
+            [
+                'id' => $data['room_id'],
+                'price_per_night' => $data['price_per_night'],
+            ]
+        ];
+
+        // Validar que el pago no supere la deuda inicial
+        if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
+            $nights = \App\Models\Stay::calculateOperativeNights($data['check_in_at'], $data['estimated_checkout_at']);
+            
+            $totalExpectedCost = 0;
+            foreach ($rooms as $r) {
+                $totalExpectedCost += ($r['price_per_night'] * $nights);
+            }
+
+            if ($data['payment_amount'] > $totalExpectedCost) {
+                return back()->withInput()->with('error', 'El monto a pagar no puede superar la deuda total inicial (S/ ' . number_format($totalExpectedCost, 2) . ').');
+            }
+        }
+
+        $paymentData = null;
+        if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
+            $paymentData = [
+                'amount' => $data['payment_amount'],
+                'method' => $data['payment_method'] ?? 'cash',
+                'reference' => $data['payment_reference'] ?? null,
             ];
+        }
 
-            // Normalize single room to array format
-            $rooms = $request->has('rooms') ? $data['rooms'] : [
-                [
-                    'id' => $data['room_id'],
-                    'price_per_night' => $data['price_per_night'],
-                ]
-            ];
-
-            // Validar que el pago no supere la deuda inicial
-            if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
-                $nights = \App\Models\Stay::calculateOperativeNights($data['check_in_at'], $data['estimated_checkout_at']);
-                
-                $totalExpectedCost = 0;
-                foreach ($rooms as $r) {
-                    $totalExpectedCost += ($r['price_per_night'] * $nights);
-                }
-
-                if ($data['payment_amount'] > $totalExpectedCost) {
-                    return back()->withInput()->with('error', 'El monto a pagar no puede superar la deuda total inicial (S/ ' . number_format($totalExpectedCost, 2) . ').');
-                }
-            }
-
-            $paymentData = null;
-            if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
-                $paymentData = [
-                    'amount' => $data['payment_amount'],
-                    'method' => $data['payment_method'] ?? 'cash',
-                    'reference' => $data['payment_reference'] ?? null,
-                ];
-            }
-
-            if (count($rooms) === 1) {
-                // Single stay
-                $checkInData = array_merge($guestData, [
-                    'room_id' => $rooms[0]['id'],
-                    'price_per_night' => $rooms[0]['price_per_night'],
-                    'payment_amount' => $data['payment_amount'] ?? null,
-                    'payment_method' => $data['payment_method'] ?? null,
-                    'payment_reference' => $data['payment_reference'] ?? null,
-                ]);
-                $stay = $this->stayService->checkIn($checkInData);
-                return redirect()->route('stays.show', $stay)->with('success', 'Check-in registrado correctamente.');
-            } else {
-                // Group stay
-                $group = $this->stayService->checkInGroup($guestData, $rooms, $paymentData);
-                // Redirect to the first stay in the group since we don't have a group view yet
-                $firstStay = \App\Models\Stay::where('stay_group_id', $group->id)->first();
-                return redirect()->route('stays.show', $firstStay)->with('success', 'Check-in grupal registrado correctamente (Viendo habitación principal).');
-            }
+        if (count($rooms) === 1) {
+            // Single stay
+            $checkInData = array_merge($guestData, [
+                'room_id' => $rooms[0]['id'],
+                'price_per_night' => $rooms[0]['price_per_night'],
+                'payment_amount' => $data['payment_amount'] ?? null,
+                'payment_method' => $data['payment_method'] ?? null,
+                'payment_reference' => $data['payment_reference'] ?? null,
+            ]);
+            $stay = $this->stayService->checkIn($checkInData);
+            return redirect()->route('stays.show', $stay)->with('success', 'Check-in registrado correctamente.');
+        } else {
+            // Group stay
+            $group = $this->stayService->checkInGroup($guestData, $rooms, $paymentData);
+            return redirect()->route('stays.group-show', $group)->with('success', 'Check-in grupal registrado correctamente.');
+        }
     }
 
     /**
@@ -166,8 +164,78 @@ class StayController extends Controller
      */
     public function show(\App\Models\Stay $stay)
     {
-        $stay->load(['room', 'extensions.extendedByUser', 'cashMovements.creator', 'sales.items', 'receipts.creator', 'creator']);
+        $stay->load(['room', 'group.receipts', 'group.stays.cashMovements', 'extensions.extendedByUser', 'cashMovements.creator', 'sales.items', 'receipts.creator', 'creator']);
         return view('stays.show', compact('stay'));
+    }
+
+    /**
+     * Vista dedicada de gestión grupal.
+     */
+    public function showGroup(StayGroup $group)
+    {
+        $group->load(['receipts.creator', 'stays.receipts', 'stays.room', 'stays.cashMovements', 'stays.sales', 'stays.extensions']);
+        
+        $groupStays = $group->stays->sortBy('room_number_snapshot');
+        $activeGroupStays = $groupStays->where('status', '!=', 'cancelled');
+        $activeForActions = $activeGroupStays->whereIn('status', ['active', 'overdue']);
+        
+        $finishedCount = $activeGroupStays->where('status', 'finished')->count();
+        $totalRooms = $activeGroupStays->count();
+        $activeCount = $activeForActions->count();
+        $allFinished = $activeGroupStays->every(fn($s) => $s->status === 'finished');
+
+        $hasIndividualReceipts = $groupStays->contains(fn($s) => $s->receipts && $s->receipts->where('status', 'issued')->count() > 0);
+        $groupReceipts = $group->receipts ?? collect();
+        $activeGroupReceipt = $groupReceipts->where('status', 'issued')->first();
+
+        // Cálculos Financieros
+        $groupTotalAmount = $activeGroupStays->sum(fn($s) => $s->totalAmount() + $s->totalConsumptions());
+        $groupTotalPaid = $activeGroupStays->sum(fn($s) => $s->totalPaid());
+        $groupBalance = $groupTotalAmount - $groupTotalPaid;
+        $currentGroupCheckout = $activeForActions->first()?->estimated_checkout_at;
+
+        // KPIs adicionales
+        $overdueCount = $activeForActions->where('status', 'overdue')->count();
+        $avgNights = $activeGroupStays->count() > 0
+            ? round($activeGroupStays->avg(fn($s) => $s->totalNights()), 1)
+            : 0;
+
+        // Historial de pagos consolidado
+        $groupPayments = $activeGroupStays
+            ->flatMap(fn($s) => $s->cashMovements->map(fn($m) => $m->setAttribute('_room', $s->room_number_snapshot)))
+            ->sortByDesc('created_at')
+            ->values();
+
+        // Group Checkout Message
+        $groupCheckoutMsg = '';
+        if ($activeCount > 0) {
+            $groupCheckoutMsg = "Se realizará el check-out de {$activeCount} habitaciones.\n\n";
+            $hasEarly = $activeForActions->contains(fn($s) => $s->isEarlyCheckout());
+
+            if ($hasEarly) {
+                $groupCheckoutMsg .= "ATENCIÓN: Existen habitaciones con SALIDA ANTICIPADA en este grupo.\n\n";
+            }
+
+            if ($groupBalance > 0) {
+                $groupCheckoutMsg .= "Cargos Totales: S/ " . number_format($groupTotalAmount, 2) . " | Abonado: S/ " . number_format($groupTotalPaid, 2) . "\\nDEUDA PENDIENTE: S/ " . number_format($groupBalance, 2) . ".\n";
+            } elseif ($groupBalance < 0) {
+                $groupCheckoutMsg .= "Cargos Totales: S/ " . number_format($groupTotalAmount, 2) . " | Abonado: S/ " . number_format($groupTotalPaid, 2) . "\\nSALDO A REEMBOLSAR: S/ " . number_format(abs($groupBalance), 2) . ".\n";
+            } else {
+                $groupCheckoutMsg .= "El grupo no registra deudas (S/ 0.00).\n";
+            }
+            $groupCheckoutMsg .= "\n¿Proceder con el check-out?";
+        }
+
+        $groupExtendMsg = __('alerts.checkout.group_extend_message', ['count' => $activeCount]);
+
+        return view('stays.group', compact(
+            'group', 'groupStays', 'activeGroupStays', 'activeForActions',
+            'finishedCount', 'totalRooms', 'activeCount', 'allFinished',
+            'hasIndividualReceipts', 'activeGroupReceipt',
+            'groupTotalAmount', 'groupTotalPaid', 'groupBalance',
+            'currentGroupCheckout', 'groupCheckoutMsg', 'groupExtendMsg',
+            'groupPayments', 'overdueCount', 'avgNights'
+        ));
     }
 
     /**
@@ -189,28 +257,28 @@ class StayController extends Controller
             'payment_reference' => 'nullable|string',
         ]);
 
-            // Check if payment amount exceeds new debt
-            if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
-                $newTotalNights = \App\Models\Stay::calculateOperativeNights($stay->check_in_at, $data['new_checkout_at']);
-                $newTotalCost = ($newTotalNights * $stay->price_per_night) + $stay->totalConsumptions();
-                $newMaxAllowed = $newTotalCost - $stay->totalPaid();
+        // Check if payment amount exceeds new debt
+        if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
+            $newTotalNights = \App\Models\Stay::calculateOperativeNights($stay->check_in_at, $data['new_checkout_at']);
+            $newTotalCost = ($newTotalNights * $stay->price_per_night) + $stay->totalConsumptions();
+            $newMaxAllowed = $newTotalCost - $stay->totalPaid();
 
-                if ($data['payment_amount'] > $newMaxAllowed) {
-                   return back()->withInput()->with('error', 'El abono no puede superar la nueva deuda pendiente total (S/ ' . number_format($newMaxAllowed, 2) . ').');
-                }
+            if ($data['payment_amount'] > $newMaxAllowed) {
+               return back()->withInput()->with('error', 'El abono no puede superar la nueva deuda pendiente total (S/ ' . number_format($newMaxAllowed, 2) . ').');
             }
+        }
 
-            $paymentData = null;
-            if (!empty($data['payment_amount'])) {
-                $paymentData = [
-                    'amount' => $data['payment_amount'],
-                    'method' => $data['payment_method'] ?? 'cash',
-                    'reference' => $data['payment_reference'] ?? null,
-                ];
-            }
+        $paymentData = null;
+        if (!empty($data['payment_amount'])) {
+            $paymentData = [
+                'amount' => $data['payment_amount'],
+                'method' => $data['payment_method'] ?? 'cash',
+                'reference' => $data['payment_reference'] ?? null,
+            ];
+        }
 
-            $this->stayService->extendStay($stay, $data['new_checkout_at'], $data['reason'], $paymentData);
-            return redirect()->route('stays.show', $stay)->with('success', 'Estadía extendida correctamente.');
+        $this->stayService->extendStay($stay, $data['new_checkout_at'], $data['reason'], $paymentData);
+        return redirect()->route('stays.show', $stay)->with('success', 'Estadía extendida correctamente.');
     }
 
     /**
@@ -291,8 +359,108 @@ class StayController extends Controller
      */
     public function checkout(Stay $stay)
     {
-            $this->stayService->checkOut($stay);
-            return redirect()->route('stays.show', $stay)->with('success', 'Check-out realizado correctamente.');
+        $this->stayService->checkOut($stay);
+        
+        $balance = $stay->fresh()->balance();
+        if (round($balance, 2) !== 0.00) {
+            return redirect()->route('stays.show', $stay)
+                ->with('warning', 'Check-out realizado, PERO existe un saldo pendiente de S/ ' . number_format(abs($balance), 2) . ' que debe ser liquidado.');
+        }
+
+        return redirect()->route('stays.show', $stay)->with('success', 'Check-out realizado correctamente.');
+    }
+
+    /**
+     * Pago grupal independiente — registra un abono al grupo sin necesidad de extender.
+     */
+    public function groupPayment(Request $request, StayGroup $group)
+    {
+        $data = $request->validate([
+            'amount' => 'required|numeric|min:0.01',
+            'method' => 'required|string|in:cash,transfer,card',
+            'notes' => 'nullable|string|max:500',
+        ]);
+
+        $firstActive = Stay::where('stay_group_id', $group->id)
+            ->whereIn('status', ['active', 'overdue'])
+            ->first();
+
+        if (!$firstActive) {
+            return back()->with('error', 'No hay estadías activas en este grupo.');
+        }
+
+        try {
+            $this->cashService->registerIncome(
+                $firstActive,
+                $data['amount'],
+                $data['method'],
+                $data['notes'],
+                "Pago grupal ({$group->code})"
+            );
+
+            return redirect()->route('stays.group-show', $group)
+                ->with('success', "Pago de S/ " . number_format($data['amount'], 2) . " registrado al grupo.");
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Extensión grupal — extiende todas las estadías activas del grupo a la misma fecha.
+     */
+    public function groupExtend(Request $request, StayGroup $group)
+    {
+        $data = $request->validate([
+            'new_checkout_at' => 'required|date|after:now',
+            'reason' => 'nullable|string|max:500',
+            'payment_amount' => 'nullable|numeric|min:0',
+            'payment_method' => 'nullable|string',
+            'payment_reference' => 'nullable|string',
+        ]);
+
+        try {
+            $paymentData = null;
+            if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
+                $paymentData = [
+                    'amount' => $data['payment_amount'],
+                    'method' => $data['payment_method'] ?? 'cash',
+                    'reference' => $data['payment_reference'] ?? null,
+                ];
+            }
+
+            $rooms = $this->stayService->extendGroup($group, $data['new_checkout_at'], $data['reason'], $paymentData);
+            $roomList = implode(', ', $rooms);
+
+            return redirect()->route('stays.group-show', $group)
+                ->with('success', "Extensión grupal aplicada. Habitaciones extendidas: {$roomList}.");
+        } catch (\App\Exceptions\BusinessException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Check-out grupal — cierra todas las estadías activas del grupo.
+     */
+    public function groupCheckout(StayGroup $group)
+    {
+        try {
+            $rooms = $this->stayService->checkOutGroup($group);
+            $roomList = implode(', ', $rooms);
+            
+            // Verificar si hay deuda pendiente en las habitaciones cerradas
+            $closedStays = $group->stays()->whereIn('room_number_snapshot', $rooms)->get();
+            $totalBalance = $closedStays->sum(fn($s) => $s->balance());
+
+            if (round($totalBalance, 2) !== 0.00) {
+                return redirect()->route('stays.group-show', $group)
+                    ->with('warning', "Checkout grupal completado ({$roomList}), PERO existen saldos pendientes por S/ " . number_format(abs($totalBalance), 2) . ". Revise el balance.");
+            }
+
+            return redirect()->route('stays.group-show', $group)
+                ->with('success', "Checkout grupal completado. Habitaciones cerradas: {$roomList}.");
+        } catch (\App\Exceptions\BusinessException $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**

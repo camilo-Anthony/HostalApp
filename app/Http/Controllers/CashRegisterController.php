@@ -149,4 +149,27 @@ class CashRegisterController extends Controller
 
         return view('cash-register.show', compact('cashRegister'));
     }
+
+    /**
+     * Reporte consolidado de caja diaria (Para impresión).
+     */
+    public function report(CashRegister $cashRegister)
+    {
+        $cashRegister->load(['openedByUser', 'closedByUser']);
+        
+        $incomesByMethod = $cashRegister->incomes()
+            ->selectRaw('method, SUM(amount) as total')
+            ->groupBy('method')
+            ->pluck('total', 'method');
+
+        $expensesByMethod = $cashRegister->expenses()
+            ->selectRaw('method, SUM(amount) as total')
+            ->groupBy('method')
+            ->pluck('total', 'method');
+
+        $totalIncomes = $incomesByMethod->sum();
+        $totalExpenses = $expensesByMethod->sum();
+
+        return view('cash-register.report', compact('cashRegister', 'incomesByMethod', 'expensesByMethod', 'totalIncomes', 'totalExpenses'));
+    }
 }

@@ -66,34 +66,78 @@ class ReservationService
             // Para PMS single-tenant, aplicamos el pago a la primera reserva del grupo para que quede constancia, 
             // ya que un grupo de reservas no es 'payable' en la DB actual, solo Reservation.
             if ($paymentData && count($reservations) > 0) {
-                // Lo aplicamos todo a la primera reserva por simplicidad, o lo podemos distribuir inteligentemente.
-                // Como las reservas actualizan su estado solo basadas en su propio pago, 
-                // distribuiremos el pago hasta cubrir cada reserva.
-                $remainingPayment = $paymentData['amount'];
-                foreach ($reservations as $res) {
-                    if ($remainingPayment <= 0) break;
-                    
-                    $amountToApply = min($remainingPayment, $res->total);
-                    
-                    // Si es la última reserva y sobra dinero, lo metemos todo aquí (aunque sería un overpayment)
-                    if ($res->id === end($reservations)->id && $remainingPayment > 0) {
-                        $amountToApply = $remainingPayment;
-                    }
-
-                    $this->cashService->registerIncome(
-                        $res,
-                        $amountToApply,
-                        $paymentData['method'],
-                        $paymentData['reference'] ?? null,
-                        'Pago de grupo'
-                    );
-                    
-                    $remainingPayment -= $amountToApply;
-                    $res->syncStatus();
-                }
+                $this->cashService->distributeIncome(
+                    collect($reservations),
+                    $paymentData['amount'],
+                    $paymentData['method'],
+                    $paymentData['reference'] ?? null,
+                    'Pago de grupo'
+                );
             }
 
             return $group;
+        });
+    }
+
+    /**
+     * Añadir una nueva habitación a un grupo existente
+     */
+    public function addRoomToGroup(\App\Models\ReservationGroup $group, array $roomData): Reservation
+    {
+        return DB::transaction(function () use ($group, $roomData) {
+            $titular = $group->reservations()->first();
+            if (!$titular) {
+                throw new BusinessException('El grupo no tiene reservas base.');
+            }
+
+            $checkIn = \Carbon\Carbon::parse($roomData['check_in_date']);
+            $checkOut = \Carbon\Carbon::parse($roomData['check_out_date']);
+            $nights = $checkIn->diffInDays($checkOut);
+
+            if ($nights <= 0) {
+                throw new BusinessException('La fecha de salida debe ser posterior a la fecha de entrada.');
+            }
+
+            // Validar disponibilidad
+            $overlapping = Reservation::where('room_id', $roomData['room_id'])
+                ->whereNotIn('status', ['cancelled', 'converted'])
+                ->where(function ($q) use ($checkIn, $checkOut) {
+                    $q->whereBetween('check_in_date', [$checkIn, $checkOut->copy()->subDay()])
+                      ->orWhereBetween('check_out_date', [$checkIn->copy()->addDay(), $checkOut])
+                      ->orWhere(function ($q2) use ($checkIn, $checkOut) {
+                          $q2->where('check_in_date', '<=', $checkIn)
+                             ->where('check_out_date', '>=', $checkOut);
+                      });
+                })->exists();
+
+            if ($overlapping) {
+                $room = Room::find($roomData['room_id']);
+                throw new BusinessException("La habitación {$room->number} no está disponible para las fechas seleccionadas.");
+            }
+
+            $room = Room::findOrFail($roomData['room_id']);
+
+            $reservation = Reservation::create([
+                'reservation_group_id' => $group->id,
+                'room_id' => $room->id,
+                'room_number_snapshot' => $room->number,
+                'client_name' => $titular->client_name,
+                'client_dni' => $titular->client_dni,
+                'client_phone' => $titular->client_phone,
+                'client_email' => $titular->client_email,
+                'check_in_date' => $checkIn,
+                'check_out_date' => $checkOut,
+                'price_per_night' => $roomData['price_per_night'],
+                'total' => $roomData['price_per_night'] * $nights,
+                'status' => 'pending',
+                'created_by' => auth()->id(),
+            ]);
+
+            $reservation->syncStatus();
+
+            $this->audit->log('created', 'reservations', $reservation, null, $reservation->toArray());
+
+            return $reservation;
         });
     }
 
@@ -119,6 +163,63 @@ class ReservationService
         $reservation->update(['status' => 'cancelled']);
         
         $this->audit->log('cancelled', 'reservations', $reservation, ['status' => $oldStatus], ['status' => 'cancelled']);
+    }
+
+    /**
+     * Actualizar fechas de todas las reservas activas de un grupo
+     */
+    public function updateGroupDates(\App\Models\ReservationGroup $group, array $data): void
+    {
+        DB::transaction(function () use ($group, $data) {
+            $newCheckIn = \Carbon\Carbon::parse($data['check_in_date']);
+            $newCheckOut = \Carbon\Carbon::parse($data['check_out_date']);
+            $nights = $newCheckIn->diffInDays($newCheckOut);
+
+            if ($nights <= 0) {
+                throw new BusinessException('La fecha de salida debe ser posterior a la fecha de entrada.');
+            }
+
+            $activeReservations = $group->reservations()->whereNotIn('status', ['cancelled', 'converted'])->get();
+
+            if ($activeReservations->isEmpty()) {
+                throw new BusinessException('No hay reservas activas en este grupo para modificar.');
+            }
+
+            foreach ($activeReservations as $reservation) {
+                // Verificar disponibilidad de la habitación
+                $overlapping = Reservation::where('room_id', $reservation->room_id)
+                    ->where('id', '!=', $reservation->id)
+                    ->whereNotIn('status', ['cancelled', 'converted'])
+                    ->where(function ($q) use ($newCheckIn, $newCheckOut) {
+                        $q->whereBetween('check_in_date', [$newCheckIn, $newCheckOut->copy()->subDay()])
+                          ->orWhereBetween('check_out_date', [$newCheckIn->copy()->addDay(), $newCheckOut])
+                          ->orWhere(function ($q2) use ($newCheckIn, $newCheckOut) {
+                              $q2->where('check_in_date', '<=', $newCheckIn)
+                                 ->where('check_out_date', '>=', $newCheckOut);
+                          });
+                    })->exists();
+
+                if ($overlapping) {
+                    throw new BusinessException("La habitación {$reservation->room_number_snapshot} no está disponible para las nuevas fechas.");
+                }
+
+                $oldCheckIn = $reservation->check_in_date->format('Y-m-d');
+                $oldCheckOut = $reservation->check_out_date->format('Y-m-d');
+
+                $reservation->update([
+                    'check_in_date' => $newCheckIn,
+                    'check_out_date' => $newCheckOut,
+                    'total' => $reservation->price_per_night * $nights,
+                ]);
+
+                $reservation->syncStatus();
+
+                $this->audit->log('updated', 'reservations', $reservation, 
+                    ['check_in' => $oldCheckIn, 'check_out' => $oldCheckOut], 
+                    ['check_in' => $newCheckIn->format('Y-m-d'), 'check_out' => $newCheckOut->format('Y-m-d')]
+                );
+            }
+        });
     }
 
     /**
@@ -166,8 +267,8 @@ class ReservationService
                 'room_id' => $reservation->room_id,
                 'reservation_id' => $reservation->id,
                 'guest_name' => $stayData['guest_name'] ?? $reservation->client_name,
-                'guest_dni' => $stayData['guest_dni'] ?? $reservation->client_dni,
-                'guest_phone' => $stayData['guest_phone'] ?? $reservation->client_phone,
+                'guest_dni' => $stayData['guest_dni'] ?? $reservation->client_dni ?? '',
+                'guest_phone' => $stayData['guest_phone'] ?? $reservation->client_phone ?? '',
                 'room_number_snapshot' => $reservation->room_number_snapshot,
                 'check_in_at' => $stayData['check_in_at'] ?? now(),
                 'estimated_checkout_at' => $stayData['estimated_checkout_at'] ?? \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12),
@@ -180,8 +281,8 @@ class ReservationService
             // Traspasar pagos de la reserva a la estadía
             foreach ($reservation->cashMovements as $payment) {
                 $payment->update([
-                    'payable_type' => Stay::class,
-                    'payable_id' => $stay->id,
+                    'movable_type' => Stay::class,
+                    'movable_id' => $stay->id,
                     'notes' => trim($payment->notes . "\n(Transferido desde reserva #{$reservation->id})")
                 ]);
             }
@@ -257,6 +358,80 @@ class ReservationService
             ]);
 
             return $reservation->fresh();
+        });
+    }
+
+    /**
+     * Convertir un grupo completo de reservas a estadías bajo un StayGroup.
+     */
+    public function convertGroupToStays(ReservationGroup $group): \App\Models\StayGroup
+    {
+        return DB::transaction(function () use ($group) {
+            $activeReservations = $group->reservations()
+                ->whereNotIn('status', ['cancelled', 'converted'])
+                ->get();
+
+            if ($activeReservations->isEmpty()) {
+                throw new BusinessException('No hay reservas activas en este grupo para convertir.');
+            }
+
+            // Create StayGroup
+            $stayGroup = \App\Models\StayGroup::create([
+                'code' => \App\Models\StayGroup::generateCode(),
+                'observations' => "Convertido desde reserva grupal {$group->code}",
+            ]);
+
+            foreach ($activeReservations as $reservation) {
+                $room = Room::lockForUpdate()->findOrFail($reservation->room_id);
+
+                // Block if room is in maintenance
+                if ($room->status === 'maintenance') {
+                    throw new BusinessException(
+                        "La habitación {$room->number} está en mantenimiento. Retire el mantenimiento antes de hacer el check-in grupal."
+                    );
+                }
+
+                $checkIn = now();
+                $checkOut = \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12);
+
+                $observations = "Check-in grupal desde reserva #{$reservation->id}";
+                if ($room->status === 'cleaning') {
+                    $observations .= " | ⚠ Habitación estaba en limpieza.";
+                }
+
+                $stay = Stay::create([
+                    'stay_group_id' => $stayGroup->id,
+                    'room_id' => $reservation->room_id,
+                    'reservation_id' => $reservation->id,
+                    'guest_name' => $reservation->client_name,
+                    'guest_dni' => $reservation->client_dni ?? '',
+                    'guest_phone' => $reservation->client_phone ?? '',
+                    'room_number_snapshot' => $reservation->room_number_snapshot,
+                    'check_in_at' => $checkIn,
+                    'estimated_checkout_at' => $checkOut,
+                    'price_per_night' => $reservation->price_per_night,
+                    'observations' => $observations,
+                    'status' => 'active',
+                    'created_by' => auth()->id(),
+                ]);
+
+                // Transfer payments from reservation to stay
+                foreach ($reservation->cashMovements as $payment) {
+                    $payment->update([
+                        'movable_type' => Stay::class,
+                        'movable_id' => $stay->id,
+                        'notes' => trim($payment->notes . "\n(Transferido desde reserva #{$reservation->id})")
+                    ]);
+                }
+
+                $reservation->update(['status' => 'converted']);
+                $room->update(['status' => 'occupied']);
+
+                $this->audit->log('converted_to_stay', 'reservations', $reservation);
+                $this->audit->log('created', 'stays', $stay);
+            }
+
+            return $stayGroup;
         });
     }
 }

@@ -75,9 +75,24 @@ class Reservation extends Model
         }
 
         $paid = $this->totalPaid();
-        if ($paid <= 0) return 'pending';
         if ($paid >= (float) $this->total) return 'completed';
-        return 'confirmed';
+        if ($paid > 0) return 'confirmed';
+
+        // Si pertenece a un grupo, hereda el estado "Confirmado" si el grupo tiene algún pago
+        if ($this->reservation_group_id) {
+            $groupHasPayments = CashMovement::where('movable_type', self::class)
+                ->whereIn('movable_id', function ($query) {
+                    $query->select('id')->from('reservations')
+                          ->where('reservation_group_id', $this->reservation_group_id)
+                          ->whereNotIn('status', ['cancelled', 'converted']);
+                })->exists();
+
+            if ($groupHasPayments) {
+                return 'confirmed';
+            }
+        }
+
+        return 'pending';
     }
 
     public function syncStatus(): void

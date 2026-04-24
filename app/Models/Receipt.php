@@ -17,7 +17,7 @@ class Receipt extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'stay_id', 'type', 'series', 'number',
+        'stay_id', 'stay_group_id', 'type', 'series', 'number',
         'client_name', 'client_document', 'client_address',
         'total_amount', 'status', 'created_by', 'issued_at',
         'sunat_estado', 'sunat_hash', 'sunat_pdf_url',
@@ -46,6 +46,11 @@ class Receipt extends Model
     public function stay()
     {
         return $this->belongsTo(Stay::class);
+    }
+
+    public function stayGroup()
+    {
+        return $this->belongsTo(StayGroup::class);
     }
 
     public function creator()

@@ -97,7 +97,7 @@
                 <tr>
                     <td>{{ $receipt->stay->totalNights() }}x</td>
                     <td>Alojamiento</td>
-                    <td class="text-right">{{ number_format($receipt->stay->totalAmount(), 2) }}</td>
+                    <td class="text-right">{{ number_format($receipt->type === 'nota' ? $receipt->stay->totalAmount() : round($receipt->stay->totalAmount() / \App\Models\Receipt::IGV_FACTOR, 2), 2) }}</td>
                 </tr>
                 @php $shopSales = $receipt->stay->sales->where('type', 'room_charge'); @endphp
                 @foreach($shopSales as $sale)
@@ -105,15 +105,33 @@
                         <tr>
                             <td>{{ (int)$item->quantity }}x</td>
                             <td>{{ substr($item->product_name_snapshot, 0, 12) }}</td>
-                            <td class="text-right">{{ number_format($item->subtotal, 2) }}</td>
+                            <td class="text-right">{{ number_format($receipt->type === 'nota' ? $item->subtotal : round($item->subtotal / \App\Models\Receipt::IGV_FACTOR, 2), 2) }}</td>
                         </tr>
+                    @endforeach
+                @endforeach
+            @elseif($receipt->stayGroup)
+                @foreach($receipt->stayGroup->stays->where('status', '!=', 'cancelled') as $stay)
+                    <tr>
+                        <td>{{ $stay->totalNights() }}x</td>
+                        <td>Alojam. H{{ $stay->room_number_snapshot }}</td>
+                        <td class="text-right">{{ number_format($receipt->type === 'nota' ? $stay->totalAmount() : round($stay->totalAmount() / \App\Models\Receipt::IGV_FACTOR, 2), 2) }}</td>
+                    </tr>
+                    @php $shopSales = $stay->sales->where('type', 'room_charge'); @endphp
+                    @foreach($shopSales as $sale)
+                        @foreach($sale->items as $item)
+                            <tr>
+                                <td>{{ (int)$item->quantity }}x</td>
+                                <td>{{ substr($item->product_name_snapshot, 0, 12) }}</td>
+                                <td class="text-right">{{ number_format($receipt->type === 'nota' ? $item->subtotal : round($item->subtotal / \App\Models\Receipt::IGV_FACTOR, 2), 2) }}</td>
+                            </tr>
+                        @endforeach
                     @endforeach
                 @endforeach
             @else
                 <tr>
                     <td>1x</td>
                     <td>Servicios Gen.</td>
-                    <td class="text-right">{{ number_format($receipt->getSubtotalAmount(), 2) }}</td>
+                    <td class="text-right">{{ number_format($receipt->type === 'nota' ? $receipt->total_amount : $receipt->getSubtotalAmount(), 2) }}</td>
                 </tr>
             @endif
         </tbody>

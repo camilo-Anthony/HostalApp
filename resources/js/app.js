@@ -1,5 +1,8 @@
 import './bootstrap';
 import './hostal';
+import Chart from 'chart.js/auto';
+
+window.Chart = Chart;
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('confirmModal', {

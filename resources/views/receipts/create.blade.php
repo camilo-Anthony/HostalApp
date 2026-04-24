@@ -1,10 +1,14 @@
 @extends('layouts.app')
-@section('title', 'Generar Comprobante — Hab. ' . $stay->room_number_snapshot)
+@section('title', 'Generar Comprobante — ' . ($stay ? 'Hab. ' . $stay->room_number_snapshot : 'Grupo ' . $group->code))
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('stays.show', $stay) }}" class="text-hostal-muted hover:text-white transition-colors">Estadía</a>
+    @if($stay)
+        <a href="{{ route('stays.show', $stay) }}" class="text-hostal-muted hover:text-white transition-colors">Estadía</a>
+    @else
+        <a href="{{ route('stays.group-show', $group) }}" class="text-hostal-muted hover:text-white transition-colors">Grupo</a>
+    @endif
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
-    <span>Emitir CPE</span>
+    <span>Emitir CPE {{ $stay ? 'Individual' : 'Grupal' }}</span>
 </div>
 @endsection
 
@@ -15,8 +19,8 @@
             receiptType: 'boleta',
             docStatus: 'idle',
             docMessage: '',
-            clientName: '{{ addslashes(old('client_name', $stay->guest_name)) }}',
-            clientDocument: '{{ old('client_document', $stay->guest_dni) }}',
+            clientName: '{{ addslashes(old('client_name', $titular->guest_name)) }}',
+            clientDocument: '{{ old('client_document', $titular->guest_dni) }}',
             clientAddress: '{{ old('client_address') }}',
 
             async searchDocument() {
@@ -62,20 +66,20 @@
     {{-- Pre-visualización --}}
     <x-card class="mb-6 text-center bg-hostal-bg border-hostal-primary shadow-lg shadow-hostal-primary/5">
         <h2 class="text-base font-bold text-white flex items-center justify-center gap-2 mb-1">
-            <i data-lucide="file-text" class="w-5 h-5 text-hostal-primary"></i> Pre-visualización del Comprobante
+            <i data-lucide="file-text" class="w-5 h-5 text-hostal-primary"></i> Pre-visualización del Comprobante {{ $stay ? 'Individual' : 'Grupal' }}
         </h2>
-        <p class="text-hostal-muted text-sm mb-6">Estadía finalizada de {{ $stay->guest_name }}</p>
+        <p class="text-hostal-muted text-sm mb-6">Estadías finalizadas registradas a {{ $titular->guest_name }}</p>
         
         <div class="flex justify-around items-center flex-wrap gap-5 py-6 border-t border-b border-hostal-border">
             <div>
-                <p class="text-2xs text-hostal-muted uppercase tracking-wider mb-1">Noches</p>
-                <div class="text-3xl font-black text-white">{{ $stay->totalNights() }}</div>
-                <div class="text-hostal-muted text-xs">S/ {{ number_format($stay->totalAmount(), 2) }}</div>
+                <p class="text-2xs text-hostal-muted uppercase tracking-wider mb-1">@if($stay) Noches (Hab. {{ $stay->room_number_snapshot }}) @else Noches (Total Grupo) @endif</p>
+                <div class="text-3xl font-black text-white">@if($stay) {{ $stay->totalNights() }} @else {{ $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalNights()) }} @endif</div>
+                <div class="text-hostal-muted text-xs">S/ {{ number_format($stay ? $stay->totalAmount() : $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalAmount()), 2) }}</div>
             </div>
             <div class="text-2xl text-hostal-border">+</div>
             <div>
                 <p class="text-2xs text-hostal-muted uppercase tracking-wider mb-1">Consumos (Tienda)</p>
-                <div class="text-3xl font-black text-white">S/ {{ number_format($stay->totalConsumptions(), 2) }}</div>
+                <div class="text-3xl font-black text-white">S/ {{ number_format($stay ? $stay->totalConsumptions() : $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalConsumptions()), 2) }}</div>
             </div>
             <div class="text-2xl text-hostal-border">=</div>
             <div>
@@ -115,7 +119,11 @@
             </div>
             @endif
 
-            <input type="hidden" name="stay_id" value="{{ $stay->id }}">
+            @if($stay)
+                <input type="hidden" name="stay_id" value="{{ $stay->id }}">
+            @else
+                <input type="hidden" name="stay_group_id" value="{{ $group->id }}">
+            @endif
             <input type="hidden" name="total_amount" value="{{ $expectedTotal }}">
 
             <div>
@@ -172,7 +180,7 @@
             </div>
 
             <div class="flex gap-3 mt-6 pt-4 border-t border-hostal-border">
-                <x-button href="{{ route('stays.show', $stay) }}" variant="secondary">Cancelar</x-button>
+                <x-button href="{{ $stay ? route('stays.show', $stay) : route('stays.group-show', $group) }}" variant="secondary">Cancelar</x-button>
                 <x-button type="submit" variant="primary" class="flex-1" icon="check-circle">
                     Emitir Comprobante Definitivo
                 </x-button>

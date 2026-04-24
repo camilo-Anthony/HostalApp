@@ -90,6 +90,16 @@ class Stay extends Model
         return in_array($this->status, ['active', 'overdue']);
     }
 
+    public function isEarlyCheckout(): bool
+    {
+        if (!$this->estimated_checkout_at) return false;
+        
+        $currentNights = self::calculateOperativeNights($this->check_in_at, now());
+        $estimatedNights = self::calculateOperativeNights($this->check_in_at, $this->estimated_checkout_at);
+        
+        return $currentNights < $estimatedNights;
+    }
+
     public function totalPaid(): float
     {
         $incomes = (float) $this->cashMovements->where('type', 'income')->sum('amount');

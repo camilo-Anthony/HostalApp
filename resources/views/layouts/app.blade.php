@@ -117,7 +117,7 @@
                         
                         ['header' => 'Tienda y Finanzas'],
                         ['route' => 'cash-register.*', 'url' => route('cash-register.index'), 'icon' => 'wallet', 'label' => 'Caja Diaria'],
-                        ['route' => 'expenses.*', 'url' => route('expenses.index'), 'icon' => 'trending-down', 'label' => 'Egresos'],
+
                         ['route' => 'sales.*', 'url' => route('sales.index'), 'icon' => 'shopping-cart', 'label' => 'Ventas POS'],
                         ['route' => 'products.*', 'url' => route('products.index'), 'icon' => 'package', 'label' => 'Insumos'],
                         ['route' => 'receipts.*', 'url' => route('receipts.index'), 'icon' => 'receipt', 'label' => 'Comprobantes'],
@@ -230,6 +230,19 @@
                         </button>
                     </div>
                 @endif
+                @if(session('warning'))
+                    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 10000)" 
+                         x-transition:leave="transition ease-in duration-500" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
+                         class="mb-6 p-4 rounded-xl bg-hostal-warning text-white flex items-center justify-between gap-3 animate-fade-in shadow-xl">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 flex-shrink-0"></i>
+                            <span class="text-sm font-bold">{{ session('warning') }}</span>
+                        </div>
+                        <button @click="show = false" class="text-white/70 hover:text-white transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                @endif
                 @if($errors->any())
                     <div x-data="{ show: true }" x-show="show"
                          x-transition:leave="transition ease-in duration-500" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95"
@@ -293,5 +306,6 @@
         document.addEventListener("DOMContentLoaded", initIcons);
     </script>
     @livewireScripts
+    @stack('scripts')
 </body>
 </html>

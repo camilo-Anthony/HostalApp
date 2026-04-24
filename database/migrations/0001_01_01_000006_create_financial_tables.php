@@ -22,37 +22,11 @@ return new class extends Migration
             $table->foreignId('closed_by')->nullable()->constrained('users');
             $table->timestamps();
         });
-
-        Schema::create('payments', function (Blueprint $table) {
-            $table->id();
-            $table->morphs('payable'); // payable_type + payable_id
-            $table->decimal('amount', 10, 2);
-            $table->string('method')->default('cash'); // cash|transfer|digital_wallet|card|other
-            $table->string('reference')->nullable();
-            $table->text('notes')->nullable();
-            $table->foreignId('cash_register_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('created_at')->useCurrent();
-        });
-
-        Schema::create('expenses', function (Blueprint $table) {
-            $table->id();
-            $table->decimal('amount', 10, 2);
-            $table->string('description');
-            $table->string('category')->default('other'); // maintenance|cleaning|services|purchases|admin|other
-            $table->string('method')->default('cash');
-            $table->string('reference')->nullable();
-            $table->text('notes')->nullable();
-            $table->foreignId('cash_register_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
-            $table->timestamp('created_at')->useCurrent();
-        });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('expenses');
-        Schema::dropIfExists('payments');
         Schema::dropIfExists('cash_registers');
     }
 };
+

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,5 +22,10 @@ class AppServiceProvider extends ServiceProvider
     {
         \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.hostal');
         \Illuminate\Pagination\Paginator::defaultSimpleView('vendor.pagination.hostal');
+
+        // Force HTTPS in production (Render handles TLS termination)
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

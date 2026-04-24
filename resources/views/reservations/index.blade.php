@@ -82,9 +82,16 @@
                         <x-badge variant="{{ $badgeMap[$res->status] ?? 'secondary' }}">{{ $labelMap[$res->status] ?? ucfirst($res->status) }}</x-badge>
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-right">
-                        <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </a>
+                        <div class="flex items-center justify-end gap-1">
+                            @if($res->reservation_group_id)
+                                <a href="{{ route('reservations.group-show', $res->reservation_group_id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-primary-soft border border-hostal-primary/30 text-hostal-primary hover:text-white hover:bg-hostal-primary transition-colors" title="Ver Grupo">
+                                    <i data-lucide="users" class="w-4 h-4"></i>
+                                </a>
+                            @endif
+                            <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors" title="Ver Detalle">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 @empty

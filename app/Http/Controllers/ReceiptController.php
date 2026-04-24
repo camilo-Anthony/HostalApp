@@ -38,31 +38,75 @@ class ReceiptController extends Controller
      */
     public function create(Request $request)
     {
-        $stay = Stay::with(['room', 'cashMovements', 'sales.items', 'receipts'])->findOrFail($request->stay_id);
+        $auroraConfigured = $this->aurora->isConfigured();
+
+        if ($request->has('stay_group_id')) {
+            $group = \App\Models\StayGroup::with(['stays.receipts', 'stays.cashMovements', 'stays.sales.items'])->findOrFail($request->stay_group_id);
+            $activeGroupStays = $group->stays->where('status', '!=', 'cancelled');
+            
+            if (!$activeGroupStays->every(fn($s) => $s->status === 'finished')) {
+                return redirect()->route('stays.group-show', $group)->with('error', 'Todas las habitaciones deben estar finalizadas (check-out) para emitir el comprobante grupal.');
+            }
+
+            // Exclusiones
+            if ($group->receipts()->where('status', 'issued')->exists()) {
+                return redirect()->route('stays.group-show', $group)->with('error', 'Ya existe un comprobante grupal emitido. Anúlelo para volver a emitir.');
+            }
+            if ($activeGroupStays->contains(fn($s) => $s->receipts->where('status', 'issued')->count() > 0)) {
+                return redirect()->route('stays.group-show', $group)->with('error', 'Una de las habitaciones ya tiene comprobante individual. Anúlelo para facturar en grupo.');
+            }
+
+            $expectedTotal = $activeGroupStays->sum(fn($s) => $s->totalAmount() + $s->totalConsumptions());
+            $totalPayments = $activeGroupStays->sum(fn($s) => $s->totalPaid());
+
+            if (($expectedTotal - $totalPayments) > 0) {
+                return redirect()->route('stays.group-show', $group)->with('error', 'Hay una deuda pendiente en el grupo. Cancele la deuda antes de emitir.');
+            }
+
+            $titular = $activeGroupStays->first();
+
+            return view('receipts.create', [
+                'stay' => null,
+                'group' => $group,
+                'titular' => $titular,
+                'totalPayments' => $totalPayments,
+                'expectedTotal' => $expectedTotal,
+                'auroraConfigured' => $auroraConfigured
+            ]);
+        }
+
+        $stay = Stay::with(['room', 'cashMovements', 'sales.items', 'receipts', 'group.receipts'])->findOrFail($request->stay_id);
 
         if ($stay->status !== 'finished') {
             return redirect()->route('stays.show', $stay)
                 ->with('error', 'El comprobante solo se puede generar una vez finalizada la estadía (Check-out completado).');
         }
 
-        // Bloquear emisión si el huésped aún tiene deuda pendiente
         if ($stay->balance() > 0) {
             return redirect()->route('stays.show', $stay)
                 ->with('error', 'No se puede emitir comprobante: el huésped aún tiene una deuda pendiente de S/ ' . number_format($stay->balance(), 2) . '. Registre el pago primero.');
         }
 
-        // Bloquear si ya existe un comprobante activo (issued) para esta estadía
-        $activeReceipt = $stay->receipts->where('status', 'issued')->first();
-        if ($activeReceipt) {
+        if ($stay->receipts->where('status', 'issued')->first()) {
             return redirect()->route('stays.show', $stay)
-                ->with('error', 'Ya existe un comprobante activo (' . $activeReceipt->formatNumber() . '). Anúlelo primero si necesita emitir uno nuevo.');
+                ->with('error', 'Ya existe un comprobante activo para esta estadía. Anúlelo primero si necesita emitir uno nuevo.');
+        }
+
+        if ($stay->group && $stay->group->receipts->where('status', 'issued')->count() > 0) {
+            return redirect()->route('stays.show', $stay)->with('error', 'La habitación pertenece a un Comprobante Grupal emitido. No se puede facturar individualmente.');
         }
 
         $totalPayments = $stay->totalPaid();
         $expectedTotal = $stay->totalAmount() + $stay->totalConsumptions();
-        $auroraConfigured = $this->aurora->isConfigured();
 
-        return view('receipts.create', compact('stay', 'totalPayments', 'expectedTotal', 'auroraConfigured'));
+        return view('receipts.create', [
+            'stay' => $stay,
+            'group' => null,
+            'titular' => $stay,
+            'totalPayments' => $totalPayments, 
+            'expectedTotal' => $expectedTotal, 
+            'auroraConfigured' => $auroraConfigured
+        ]);
     }
 
     /**
@@ -71,7 +115,8 @@ class ReceiptController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'stay_id' => 'required|exists:stays,id',
+            'stay_id' => 'required_without:stay_group_id|nullable|exists:stays,id',
+            'stay_group_id' => 'required_without:stay_id|nullable|exists:stay_groups,id',
             'type' => 'required|in:boleta,factura,nota',
             'client_name' => 'required|string|max:100',
             'client_document' => 'nullable|string|max:15',
@@ -83,15 +128,33 @@ class ReceiptController extends Controller
             return back()->withInput()->with('error', 'El RUC es obligatorio para Facturas y debe tener exactamente 11 dígitos.');
         }
 
-        $stay = Stay::findOrFail($data['stay_id']);
+        $stay = null;
+        $group = null;
 
-        if ($stay->status !== 'finished') {
-            return back()->with('error', 'La estadía debe estar finalizada para emitir un comprobante.');
-        }
-
-        // Validación de deuda pendiente (devoluciones sí se permiten)
-        if ($stay->balance() > 0) {
-            return back()->with('error', 'No se puede emitir comprobante: deuda pendiente de S/ ' . number_format($stay->balance(), 2) . '.');
+        if (!empty($data['stay_group_id'])) {
+            $group = \App\Models\StayGroup::findOrFail($data['stay_group_id']);
+            $activeGroupStays = $group->stays->where('status', '!=', 'cancelled');
+            
+            if (!$activeGroupStays->every(fn($s) => $s->status === 'finished')) {
+                return back()->with('error', 'Todas las habitaciones deben estar finalizadas para emitir un comprobante grupal.');
+            }
+            if ($group->receipts()->where('status', 'issued')->exists()) {
+                return back()->with('error', 'Ya existe un comprobante grupal emitido.');
+            }
+            if ($activeGroupStays->contains(fn($s) => $s->receipts->where('status', 'issued')->count() > 0)) {
+                return back()->with('error', 'Una de las habitaciones ya tiene un comprobante individual.');
+            }
+        } else {
+            $stay = Stay::findOrFail($data['stay_id']);
+            if ($stay->status !== 'finished') {
+                return back()->with('error', 'La estadía debe estar finalizada para emitir un comprobante.');
+            }
+            if ($stay->balance() > 0) {
+                return back()->with('error', 'No se puede emitir comprobante: deuda pendiente de S/ ' . number_format($stay->balance(), 2) . '.');
+            }
+            if ($stay->group && $stay->group->receipts->where('status', 'issued')->count() > 0) {
+                return back()->with('error', 'La habitación ya está facturada en un comprobante grupal.');
+            }
         }
 
         // Bloqueo preventivo: No permitir quemar series B/F si no hay conexión con SUNAT
@@ -101,11 +164,18 @@ class ReceiptController extends Controller
 
         // Comenzar Bloqueo Transaccional Crítico para Secuencias de Comprobantes
         try {
-            return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $stay) {
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $stay, $group) {
                 // Re-evaluar bloqueo de duplicados bajo candado
-                $activeReceipt = $stay->receipts()->where('status', 'issued')->lockForUpdate()->first();
-                if ($activeReceipt) {
-                    throw new \Exception('Ya existe un comprobante activo (' . $activeReceipt->formatNumber() . '). Anúlelo primero si necesita emitir uno nuevo.');
+                if ($stay) {
+                    $activeReceipt = $stay->receipts()->where('status', 'issued')->lockForUpdate()->first();
+                    if ($activeReceipt) {
+                        throw new \Exception('Ya existe un comprobante activo (' . $activeReceipt->formatNumber() . '). Anúlelo primero si necesita emitir uno nuevo.');
+                    }
+                } else if ($group) {
+                    $activeReceipt = $group->receipts()->where('status', 'issued')->lockForUpdate()->first();
+                    if ($activeReceipt) {
+                        throw new \Exception('Ya existe un comprobante grupal activo (' . $activeReceipt->formatNumber() . '). Anúlelo primero.');
+                    }
                 }
 
             // Determinar serie
@@ -121,7 +191,8 @@ class ReceiptController extends Controller
 
             // 1. Crear el receipt en BD local
             $receipt = Receipt::create([
-                'stay_id' => $stay->id,
+                'stay_id' => $stay ? $stay->id : null,
+                'stay_group_id' => $group ? $group->id : null,
                 'type' => $data['type'],
                 'series' => $series,
                 'number' => $nextNumber,
@@ -172,9 +243,15 @@ class ReceiptController extends Controller
                 'sunat' => $receipt->sunat_estado,
             ]);
 
-                return redirect()->route('stays.show', $stay)
-                    ->with('success', 'Comprobante ' . $receipt->formatNumber() . ' generado exitosamente.' . $sunatMsg)
-                    ->with('print_receipt_id', $receipt->id);
+                if ($stay) {
+                    return redirect()->route('stays.show', $stay)
+                        ->with('success', 'Comprobante ' . $receipt->formatNumber() . ' generado exitosamente.' . $sunatMsg)
+                        ->with('print_receipt_id', $receipt->id);
+                } else {
+                    return redirect()->route('stays.group-show', $group)
+                        ->with('success', 'Comprobante Grupal ' . $receipt->formatNumber() . ' generado exitosamente.' . $sunatMsg)
+                        ->with('print_receipt_id', $receipt->id);
+                }
             });
         } catch (\Exception $e) {
             return back()->withInput()->with('error', $e->getMessage());
@@ -192,7 +269,7 @@ class ReceiptController extends Controller
         }
 
         // 2. Renderizado Propio Total (Cargando relaciones)
-        $receipt->load(['stay.room', 'stay.sales.items', 'stay.cashMovements', 'creator']);
+        $receipt->load(['stay.room', 'stay.sales.items', 'stay.cashMovements', 'creator', 'stayGroup.stays.room', 'stayGroup.stays.sales.items']);
         
         $format = request('format', 'a4');
         $view = $format === 'ticket' ? 'receipts.ticket' : 'receipts.pdf';

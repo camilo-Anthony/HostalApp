@@ -68,6 +68,33 @@
     </x-stat-card>
 </div>
 
+<!-- Gráficos y RevPAR -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <!-- Gráfico de Ocupación -->
+    <div class="lg:col-span-2">
+        <x-card title="Ocupación Últimos 7 Días" class="h-full">
+            <div class="relative h-64 w-full">
+                <canvas id="occupancyChart"></canvas>
+            </div>
+        </x-card>
+    </div>
+
+    <!-- RevPAR -->
+    <div class="flex flex-col gap-4">
+        <x-card title="RevPAR (Ingreso por Hab.)" class="h-full flex flex-col justify-center text-center">
+            <div class="mb-4">
+                <p class="text-xs text-hostal-muted uppercase tracking-widest font-bold mb-1">Hoy</p>
+                <p class="text-3xl font-black text-hostal-primary">S/ {{ number_format($todayRevPAR, 2) }}</p>
+            </div>
+            <div class="pt-4 border-t border-hostal-border">
+                <p class="text-xs text-hostal-muted uppercase tracking-widest font-bold mb-1">Este Mes (Prom.)</p>
+                <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($monthRevPAR, 2) }}</p>
+            </div>
+            <p class="text-[10px] text-hostal-muted mt-4 italic">El RevPAR mide el rendimiento financiero de cada habitación disponible en el hostal.</p>
+        </x-card>
+    </div>
+</div>
+
 <!-- Layout Principal (2 Columnas) -->
 <div class="flex flex-col lg:flex-row gap-6">
 
@@ -253,3 +280,67 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('occupancyChart');
+    if (ctx && window.Chart) {
+        const data = @json($occupancyHistory);
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.date),
+                datasets: [{
+                    label: '% de Ocupación',
+                    data: data.map(d => d.rate),
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2.5,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#3b82f6',
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#94a3b8',
+                        borderColor: '#334155',
+                        borderWidth: 1,
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y + '% ocupación';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                        ticks: {
+                            color: '#64748b',
+                            callback: function(value) { return value + '%'; }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#64748b' }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+@endpush

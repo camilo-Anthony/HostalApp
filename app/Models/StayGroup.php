@@ -13,6 +13,11 @@ class StayGroup extends Model
         return $this->hasMany(Stay::class);
     }
 
+    public function receipts()
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
     public static function generateCode(): string
     {
         return 'GRP-' . strtoupper(uniqid());

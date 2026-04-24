@@ -78,9 +78,14 @@
                     <h3 class="font-bold text-sm text-hostal-primary uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="users" class="w-4 h-4 text-hostal-primary"></i> Reserva Grupal: {{ $reservation->group->code }}
                     </h3>
-                    <span class="text-2xs font-semibold text-hostal-muted uppercase bg-hostal-bg px-2 py-1 rounded border border-hostal-border">
-                        {{ $reservation->group->reservations->where('status', '!=', 'cancelled')->count() }} Habitaciones
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xs font-semibold text-hostal-muted uppercase bg-hostal-bg px-2 py-1 rounded border border-hostal-border">
+                            {{ $reservation->group->reservations->where('status', '!=', 'cancelled')->count() }} Habitaciones
+                        </span>
+                        <a href="{{ route('reservations.group-show', $reservation->group) }}" class="text-2xs font-bold text-hostal-primary bg-hostal-primary-soft px-2 py-1 rounded border border-hostal-primary/30 hover:bg-hostal-primary hover:text-white transition-colors">
+                            Ver Grupo →
+                        </a>
+                    </div>
                 </div>
                 <div class="p-4">
                     <p class="text-xs text-hostal-muted mb-3 flex items-center gap-2">
