@@ -25,7 +25,7 @@
     @livewireStyles
 </head>
 <body 
-    class="bg-hostal-bodybg text-hostal-text antialiased h-screen flex flex-col p-0 md:p-3 overflow-hidden"
+    class="bg-hostal-bodybg text-hostal-text antialiased h-dvh flex flex-col p-0 md:p-3 overflow-hidden"
     x-data="{ 
         sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === 'true', 
         mobileMenuOpen: false,

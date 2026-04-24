@@ -15,7 +15,7 @@
         })();
     </script>
 </head>
-<body class="bg-hostal-bodybg text-hostal-text antialiased min-h-screen flex items-center justify-center p-4 transition-colors duration-300">
+<body class="bg-hostal-bodybg text-hostal-text antialiased min-h-dvh flex items-center justify-center p-4 transition-colors duration-300">
 
     <div class="w-full max-w-sm md:max-w-md">
         
