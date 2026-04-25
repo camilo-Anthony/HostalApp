@@ -206,35 +206,12 @@ class StayController extends Controller
             ->sortByDesc('created_at')
             ->values();
 
-        // Group Checkout Message
-        $groupCheckoutMsg = '';
-        if ($activeCount > 0) {
-            $groupCheckoutMsg = "Se realizará el check-out de {$activeCount} habitaciones.\n\n";
-            $hasEarly = $activeForActions->contains(fn($s) => $s->isEarlyCheckout());
-
-            if ($hasEarly) {
-                $groupCheckoutMsg .= "ATENCIÓN: Existen habitaciones con SALIDA ANTICIPADA en este grupo.\n\n";
-            }
-
-            if ($groupBalance > 0) {
-                $groupCheckoutMsg .= "Cargos Totales: S/ " . number_format($groupTotalAmount, 2) . " | Abonado: S/ " . number_format($groupTotalPaid, 2) . "\\nDEUDA PENDIENTE: S/ " . number_format($groupBalance, 2) . ".\n";
-            } elseif ($groupBalance < 0) {
-                $groupCheckoutMsg .= "Cargos Totales: S/ " . number_format($groupTotalAmount, 2) . " | Abonado: S/ " . number_format($groupTotalPaid, 2) . "\\nSALDO A REEMBOLSAR: S/ " . number_format(abs($groupBalance), 2) . ".\n";
-            } else {
-                $groupCheckoutMsg .= "El grupo no registra deudas (S/ 0.00).\n";
-            }
-            $groupCheckoutMsg .= "\n¿Proceder con el check-out?";
-        }
-
-        $groupExtendMsg = __('alerts.checkout.group_extend_message', ['count' => $activeCount]);
-
         return view('stays.group', compact(
             'group', 'groupStays', 'activeGroupStays', 'activeForActions',
             'finishedCount', 'totalRooms', 'activeCount', 'allFinished',
             'hasIndividualReceipts', 'activeGroupReceipt',
             'groupTotalAmount', 'groupTotalPaid', 'groupBalance',
-            'currentGroupCheckout', 'groupCheckoutMsg', 'groupExtendMsg',
-            'groupPayments', 'overdueCount', 'avgNights'
+            'currentGroupCheckout', 'groupPayments', 'overdueCount', 'avgNights'
         ));
     }
 

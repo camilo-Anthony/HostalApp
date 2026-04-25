@@ -232,53 +232,22 @@ class ReservationController extends Controller
      */
     public function showGroup(\App\Models\ReservationGroup $group)
     {
-        $group->load(['reservations.room', 'reservations.cashMovements']);
+        $group->load(['reservations.room', 'reservations.cashMovements', 'reservations.creator']);
 
-        $reservations = $group->reservations->sortBy('room_number_snapshot');
-        $activeReservations = $reservations->whereNotIn('status', ['cancelled', 'converted']);
-        $titular = $reservations->first();
+        $totalExpectedAmount = 0;
+        $totalPaid = 0;
+        $totalDebt = 0;
 
-        // KPIs
-        $totalRooms = $activeReservations->count();
-        $avgNights = $totalRooms > 0 ? round($activeReservations->avg(fn($r) => $r->nights()), 1) : 0;
-        $groupTotal = $activeReservations->sum('total');
-        $groupPaid = $activeReservations->sum(fn($r) => $r->totalPaid());
-        $groupBalance = $groupTotal - $groupPaid;
-
-        // Counts
-        $activeCount = $activeReservations->whereIn('status', ['pending', 'confirmed', 'completed'])->count();
-        $cancelledCount = $reservations->where('status', 'cancelled')->count();
-        $convertedCount = $reservations->where('status', 'converted')->count();
-
-        // Can convert? All active reservations must have check_in_date <= today
-        $canConvert = $activeCount > 0 && $activeReservations
-            ->whereIn('status', ['pending', 'confirmed', 'completed'])
-            ->every(fn($r) => now()->startOfDay()->gte($r->check_in_date));
-
-        // Check room availability for conversion
-        $blockedRooms = [];
-        if ($canConvert) {
-            foreach ($activeReservations->whereIn('status', ['pending', 'confirmed', 'completed']) as $r) {
-                if ($r->room && $r->room->status === 'maintenance') {
-                    $blockedRooms[] = $r->room_number_snapshot;
-                }
-            }
+        foreach ($group->reservations as $res) {
+            $expected = $res->total;
+            $paid = $res->totalPaid();
+            
+            $totalExpectedAmount += $expected;
+            $totalPaid += $paid;
+            $totalDebt += max(0, $expected - $paid);
         }
 
-        // Consolidated payment history
-        $groupPayments = \App\Models\CashMovement::where(function($q) use ($activeReservations) {
-            $q->where('movable_type', \App\Models\Reservation::class)
-              ->whereIn('movable_id', $activeReservations->pluck('id'));
-        })->with('creator')->latest()->get();
-
-        $allRooms = \App\Models\Room::orderBy('number')->get();
-
-        return view('reservations.group', compact(
-            'group', 'reservations', 'activeReservations', 'titular',
-            'totalRooms', 'avgNights', 'groupTotal', 'groupPaid', 'groupBalance',
-            'activeCount', 'cancelledCount', 'convertedCount',
-            'canConvert', 'blockedRooms', 'groupPayments', 'allRooms'
-        ));
+        return view('reservations.group', compact('group', 'totalExpectedAmount', 'totalPaid', 'totalDebt'));
     }
 
     /**

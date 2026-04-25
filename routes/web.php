@@ -41,8 +41,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/stays/{stay}/checkout', [StayController::class, 'checkout'])->name('stays.checkout');
     Route::get('/stays/group/{group}', [StayController::class, 'showGroup'])->name('stays.group-show');
     Route::post('/stays/group/{group}/payment', [StayController::class, 'groupPayment'])->name('stays.group-payment');
-    Route::post('/stays/group/{group}/extend', [StayController::class, 'groupExtend'])->name('stays.group-extend');
-    Route::post('/stays/group/{group}/checkout', [StayController::class, 'groupCheckout'])->name('stays.group-checkout');
 
     // API: Lógica de Día Operativo (SSOT) — el frontend solo consume, nunca calcula
     Route::get('/api/stays/calculate-nights', [StayController::class, 'apiCalculateNights'])->name('api.stays.calculate-nights');
@@ -55,11 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservations', [ReservationController::class, 'store'])->name('reservations.store');
     Route::get('/reservations/group/{group}', [ReservationController::class, 'showGroup'])->name('reservations.group-show');
     Route::prefix('reservations')->group(function () {
-        Route::post('group/{group}/shift-dates', [ReservationController::class, 'groupShiftDates'])->name('reservations.group-shift-dates');
-        Route::post('group/{group}/add-room', [ReservationController::class, 'groupAddRoom'])->name('reservations.group-add-room');
         Route::post('group/{group}/payment', [ReservationController::class, 'groupPayment'])->name('reservations.group-payment');
-        Route::post('group/{group}/convert', [ReservationController::class, 'groupConvert'])->name('reservations.group-convert');
-        Route::post('group/{group}/cancel', [ReservationController::class, 'groupCancel'])->name('reservations.group-cancel');
     });
     Route::get('/reservations/{reservation}', [ReservationController::class, 'show'])->name('reservations.show');
     Route::put('/reservations/{reservation}', [ReservationController::class, 'update'])->name('reservations.update');

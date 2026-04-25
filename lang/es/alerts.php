@@ -23,10 +23,6 @@ return [
         'refund' => 'Cargos Totales: S/ :expected | Abonado: S/ :paid.\nSALDO A REEMBOLSAR: S/ :amount.',
         'success' => 'Hab. :room no registra deudas (S/ 0.00). ¿Proceder con el check-out?',
         'early_notice' => 'SALIDA ANTICIPADA (:actual/:reserved noches).',
-        'group_title' => 'Check-out Grupal',
-        'group_message' => 'Se realizará el check-out de :count habitaciones.',
-        'group_extend_title' => 'Extensión Grupal',
-        'group_extend_message' => 'Se extenderán :count habitaciones hasta la nueva fecha. El costo adicional se calculará según la tarifa de cada habitación.',
     ],
 
     'cash_register' => [
@@ -43,10 +39,6 @@ return [
     'reservation' => [
         'cancel_title' => 'Cancelar Reserva',
         'cancel_message' => '¿Está seguro de cancelar esta reserva? La habitación será liberada y volverá a estar disponible para esas fechas.',
-        'group_convert_title' => 'Check-in Grupal',
-        'group_convert_message' => 'Se realizará el check-in de :count habitaciones simultáneamente. Se creará un grupo de estadías vinculado.',
-        'group_cancel_title' => 'Cancelar Grupo de Reservas',
-        'group_cancel_message' => 'Se cancelarán todas las :count reservas activas del grupo. Las habitaciones quedarán libres.',
     ],
 
     'room' => [

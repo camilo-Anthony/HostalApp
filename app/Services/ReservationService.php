@@ -79,67 +79,7 @@ class ReservationService
         });
     }
 
-    /**
-     * Añadir una nueva habitación a un grupo existente
-     */
-    public function addRoomToGroup(\App\Models\ReservationGroup $group, array $roomData): Reservation
-    {
-        return DB::transaction(function () use ($group, $roomData) {
-            $titular = $group->reservations()->first();
-            if (!$titular) {
-                throw new BusinessException('El grupo no tiene reservas base.');
-            }
 
-            $checkIn = \Carbon\Carbon::parse($roomData['check_in_date']);
-            $checkOut = \Carbon\Carbon::parse($roomData['check_out_date']);
-            $nights = $checkIn->diffInDays($checkOut);
-
-            if ($nights <= 0) {
-                throw new BusinessException('La fecha de salida debe ser posterior a la fecha de entrada.');
-            }
-
-            // Validar disponibilidad
-            $overlapping = Reservation::where('room_id', $roomData['room_id'])
-                ->whereNotIn('status', ['cancelled', 'converted'])
-                ->where(function ($q) use ($checkIn, $checkOut) {
-                    $q->whereBetween('check_in_date', [$checkIn, $checkOut->copy()->subDay()])
-                      ->orWhereBetween('check_out_date', [$checkIn->copy()->addDay(), $checkOut])
-                      ->orWhere(function ($q2) use ($checkIn, $checkOut) {
-                          $q2->where('check_in_date', '<=', $checkIn)
-                             ->where('check_out_date', '>=', $checkOut);
-                      });
-                })->exists();
-
-            if ($overlapping) {
-                $room = Room::find($roomData['room_id']);
-                throw new BusinessException("La habitación {$room->number} no está disponible para las fechas seleccionadas.");
-            }
-
-            $room = Room::findOrFail($roomData['room_id']);
-
-            $reservation = Reservation::create([
-                'reservation_group_id' => $group->id,
-                'room_id' => $room->id,
-                'room_number_snapshot' => $room->number,
-                'client_name' => $titular->client_name,
-                'client_dni' => $titular->client_dni,
-                'client_phone' => $titular->client_phone,
-                'client_email' => $titular->client_email,
-                'check_in_date' => $checkIn,
-                'check_out_date' => $checkOut,
-                'price_per_night' => $roomData['price_per_night'],
-                'total' => $roomData['price_per_night'] * $nights,
-                'status' => 'pending',
-                'created_by' => auth()->id(),
-            ]);
-
-            $reservation->syncStatus();
-
-            $this->audit->log('created', 'reservations', $reservation, null, $reservation->toArray());
-
-            return $reservation;
-        });
-    }
 
     /**
      * Cancelar reserva

@@ -9,22 +9,6 @@
 @endsection
 
 @section('actions')
-    <div class="flex items-center gap-3">
-        @if($activeCount > 0)
-            <x-button variant="secondary" icon="calendar-days" @click="$dispatch('open-modal', 'modal-shift-dates')">
-                Modificar Fechas
-            </x-button>
-        @endif
-        @if($activeCount > 0 && !$activeReservations->contains(fn($r) => $r->totalPaid() > 0))
-            <form action="{{ route('reservations.group-cancel', $group) }}" method="POST" x-data
-                  @submit.prevent="$store.confirmModal.show({{ json_encode(str_replace(':count', $activeCount, __('alerts.reservation.group_cancel_message'))) }}, '{{ __('alerts.reservation.group_cancel_title') }}', () => $el.submit())">
-                @csrf
-                <x-button type="submit" variant="danger" icon="x-circle">
-                    Cancelar Grupo
-                </x-button>
-            </form>
-        @endif
-    </div>
 @endsection
 
 @section('content')
@@ -82,9 +66,6 @@
                 <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2">
                     <i data-lucide="bed-double" class="w-4 h-4 text-hostal-primary"></i> Habitaciones del Grupo
                 </h3>
-                <x-button variant="primary" icon="plus" class="!py-1.5 !px-3 text-xs" @click="$dispatch('open-modal', 'modal-add-room')">
-                    Añadir Habitación
-                </x-button>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-hostal-text">
@@ -109,9 +90,9 @@
                         @endphp
                         <tr class="hover:bg-hostal-elevated transition-colors {{ $res->status === 'cancelled' ? 'opacity-50' : '' }}">
                             <td class="px-5 py-4">
-                                <a href="{{ route('reservations.show', $res) }}" class="font-bold text-hostal-text hover:text-hostal-primary transition-colors">
+                                <span class="font-bold text-hostal-text">
                                     {{ $res->room_number_snapshot }}
-                                </a>
+                                </span>
                             </td>
                             <td class="px-5 py-4 text-hostal-muted {{ $res->check_in_date->isToday() ? '!text-hostal-success font-bold' : '' }}">
                                 {{ $res->check_in_date->format('d/m/Y') }}
@@ -130,8 +111,8 @@
                                 <x-badge variant="{{ $badgeMap[$res->status] ?? 'secondary' }}">{{ $labelMap[$res->status] ?? ucfirst($res->status) }}</x-badge>
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-primary transition-colors" title="Ver Detalle">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center px-3 py-1.5 bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-primary rounded-md text-xs font-medium transition-colors">
+                                    Ver Detalle
                                 </a>
                             </td>
                         </tr>
@@ -218,15 +199,15 @@
         </x-card>
 
         {{-- Pago Grupal --}}
-        @if($activeCount > 0 && $groupBalance > 0)
+        @if($totalExpectedAmount > 0 && $totalDebt > 0)
             <x-card title="Abonar Pago al Grupo">
                 <form action="{{ route('reservations.group-payment', $group) }}" method="POST" class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Monto (S/)</label>
-                            <input type="number" name="amount" step="0.01" min="0.01" max="{{ $groupBalance }}" required
-                                   value="{{ number_format($groupBalance, 2, '.', '') }}"
+                            <input type="number" name="amount" step="0.01" min="0.01" max="{{ $totalDebt }}" required
+                                   value="{{ number_format($totalDebt, 2, '.', '') }}"
                                    class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-success/50 transition-all">
                         </div>
                         <div>
@@ -250,156 +231,6 @@
                 </form>
             </x-card>
         @endif
-
-        {{-- Check-in Grupal --}}
-        @if($activeCount > 0)
-            <x-card class="{{ $canConvert ? 'border-hostal-success bg-hostal-success-soft' : 'border-hostal-border' }}">
-                <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2 mb-4">
-                    <i data-lucide="log-in" class="w-5 h-5 {{ $canConvert ? 'text-hostal-success' : 'text-hostal-muted' }}"></i>
-                    Check-in Grupal
-                </h3>
-
-                @if(count($blockedRooms) > 0)
-                    <div class="bg-hostal-danger-soft border border-hostal-danger p-3 rounded-lg mb-4">
-                        <p class="text-xs text-hostal-danger m-0">
-                            <strong>🚫 Bloqueado:</strong> Habitación{{ count($blockedRooms) > 1 ? 'es' : '' }}
-                            {{ implode(', ', $blockedRooms) }} en <strong>Mantenimiento</strong>.
-                        </p>
-                    </div>
-                @endif
-
-                @if($canConvert && count($blockedRooms) === 0)
-                    <p class="text-hostal-muted text-xs mb-4">
-                        Se registrará la entrada de {{ $activeCount }} habitación{{ $activeCount > 1 ? 'es' : '' }} y se creará un grupo de estadías.
-                    </p>
-                    <form action="{{ route('reservations.group-convert', $group) }}" method="POST" x-data
-                          @submit.prevent="$store.confirmModal.show({{ json_encode(str_replace(':count', $activeCount, __('alerts.reservation.group_convert_message'))) }}, '{{ __('alerts.reservation.group_convert_title') }}', () => $el.submit())">
-                        @csrf
-                        <x-button type="submit" variant="success" class="w-full" icon="log-in">
-                            REGISTRAR ENTRADA GRUPAL
-                        </x-button>
-                    </form>
-                @elseif(!$canConvert)
-                    <p class="text-hostal-muted text-xs">
-                        Se habilitará cuando llegue la fecha de entrada de todas las habitaciones del grupo.
-                    </p>
-                @endif
-            </x-card>
-        @endif
-
-        {{-- Estado del Grupo (si todo está convertido) --}}
-        @if($convertedCount > 0 && $activeCount === 0)
-            <x-card class="border-hostal-success/30">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 bg-hostal-success/20 rounded-full flex items-center justify-center">
-                        <i data-lucide="check-circle-2" class="w-5 h-5 text-hostal-success"></i>
-                    </div>
-                    <div>
-                        <p class="font-bold text-hostal-success text-sm">Todas las reservas fueron convertidas</p>
-                        <p class="text-xs text-hostal-muted mt-0.5">Los huéspedes ya tienen estadías activas.</p>
-                    </div>
-                </div>
-            </x-card>
-        @endif
-
     </div>
 </div>
-
-{{-- Modals --}}
-@if($activeCount > 0)
-    {{-- Modal: Modificar Fechas --}}
-    <div x-data="{ open: false }" @open-modal.window="if ($event.detail === 'modal-shift-dates') open = true" x-show="open" style="display: none;" class="fixed inset-0 z-[100] flex items-center justify-center">
-        <div class="fixed inset-0 bg-hostal-bodybg/80 backdrop-blur-sm transition-opacity" @click="open = false" x-show="open" x-transition.opacity></div>
-        <div class="relative bg-hostal-surface border border-hostal-border p-6 rounded-2xl shadow-2xl max-w-lg w-full mx-4"
-             x-show="open" 
-             x-transition:enter="transition ease-out duration-300" 
-             x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-             x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-             x-transition:leave="transition ease-in duration-200" 
-             x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" 
-             x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
-            <h3 class="text-xl font-bold text-white mb-4">Modificar Fechas del Grupo</h3>
-            <form action="{{ route('reservations.group-shift-dates', $group) }}" method="POST" class="space-y-4">
-                @csrf
-                <div class="bg-hostal-warning-soft border border-hostal-warning p-3 rounded-lg mb-4">
-                    <p class="text-xs text-hostal-warning-text m-0 flex items-start gap-2">
-                        <i data-lucide="alert-triangle" class="w-4 h-4 mt-0.5 shrink-0"></i>
-                        Las nuevas fechas se aplicarán exactamente igual a <strong>TODAS</strong> las habitaciones activas del grupo. El costo total se recalculará.
-                    </p>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Nueva Entrada</label>
-                        <input type="date" name="check_in_date" required 
-                               value="{{ $activeReservations->min('check_in_date')?->format('Y-m-d') }}"
-                               class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-primary/50 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Nueva Salida</label>
-                        <input type="date" name="check_out_date" required 
-                               value="{{ $activeReservations->max('check_out_date')?->format('Y-m-d') }}"
-                               class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-primary/50 transition-all">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-3 mt-6">
-                    <x-button type="button" variant="secondary" @click="open = false">Cancelar</x-button>
-                    <x-button type="submit" variant="primary" icon="save">Guardar Cambios</x-button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    {{-- Modal: Añadir Habitación --}}
-    <div x-data="{ open: false }" @open-modal.window="if ($event.detail === 'modal-add-room') open = true" x-show="open" style="display: none;" class="fixed inset-0 z-[100] flex items-center justify-center">
-        <div class="fixed inset-0 bg-hostal-bodybg/80 backdrop-blur-sm transition-opacity" @click="open = false" x-show="open" x-transition.opacity></div>
-        <div class="relative bg-hostal-surface border border-hostal-border p-6 rounded-2xl shadow-2xl max-w-lg w-full mx-4"
-             x-show="open" 
-             x-transition:enter="transition ease-out duration-300" 
-             x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95" 
-             x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" 
-             x-transition:leave="transition ease-in duration-200" 
-             x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100" 
-             x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
-            <h3 class="text-xl font-bold text-white mb-4">Añadir Habitación al Grupo</h3>
-            <form action="{{ route('reservations.group-add-room', $group) }}" method="POST" class="space-y-4">
-                @csrf
-                <div>
-                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Habitación</label>
-                    <select name="room_id" required class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text appearance-none focus:ring-2 focus:ring-hostal-primary/50 transition-all" x-data @change="$el.form.price_per_night.value = $el.options[$el.selectedIndex].dataset.price">
-                        <option value="" selected disabled>— Seleccionar Habitación —</option>
-                        @foreach($allRooms as $room)
-                            <option value="{{ $room->id }}" data-price="{{ $room->price_per_night }}" {{ $room->status !== 'available' ? 'disabled' : '' }}>
-                                Hab. {{ $room->number }} - {{ $room->type }} ({{ $room->status === 'available' ? 'S/ '.$room->price_per_night : 'No disp.' }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Fecha Entrada</label>
-                        <input type="date" name="check_in_date" required 
-                               value="{{ $activeReservations->min('check_in_date')?->format('Y-m-d') }}"
-                               class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-primary/50 transition-all">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Fecha Salida</label>
-                        <input type="date" name="check_out_date" required 
-                               value="{{ $activeReservations->max('check_out_date')?->format('Y-m-d') }}"
-                               class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-primary/50 transition-all">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Precio por Noche (S/)</label>
-                    <input type="number" name="price_per_night" step="0.01" min="0" required
-                           class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text focus:ring-2 focus:ring-hostal-primary/50 transition-all">
-                </div>
-                <div class="flex justify-end gap-3 mt-6">
-                    <x-button type="button" variant="secondary" @click="open = false">Cancelar</x-button>
-                    <x-button type="submit" variant="primary" icon="plus">Añadir Habitación</x-button>
-                </div>
-            </form>
-        </div>
-    </div>
-@endif
-
 @endsection

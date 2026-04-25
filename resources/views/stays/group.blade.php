@@ -9,15 +9,6 @@
 @endsection
 
 @section('actions')
-    @if($activeCount > 0)
-        <form action="{{ route('stays.group-checkout', $group) }}" method="POST" x-data
-              @submit.prevent="$store.confirmModal.show({{ json_encode($groupCheckoutMsg) }}, '{{ __('alerts.checkout.group_title') }}', () => $el.submit())">
-            @csrf
-            <x-button type="submit" variant="danger" icon="log-out">
-                Salida Grupal
-            </x-button>
-        </form>
-    @endif
 @endsection
 
 @section('content')
@@ -333,78 +324,7 @@
             </x-card>
         @endif
 
-        {{-- Extender Grupo --}}
-        @if($activeCount > 0)
-            <x-card>
-                <div x-data="{ expanded: false }">
-                    <button type="button" @click="expanded = !expanded" class="w-full flex justify-between items-center text-sm font-semibold text-hostal-muted hover:text-white transition-colors py-1">
-                        <span class="flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4"></i> Extender Grupo ({{ $activeCount }} hab.)</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="{'rotate-180': expanded}"></i>
-                    </button>
 
-                    <div x-show="expanded" x-collapse class="pt-4" x-data="{
-                        currentValue: '',
-                        baseDate: '{{ $currentGroupCheckout?->format('Y-m-d\TH:i') }}',
-                        addedNights: 0,
-                        groupPrice: {{ $activeGroupStays->sum('price_per_night') }},
-                        addDays(dir) {
-                            let d = this.currentValue ? new Date(this.currentValue) : new Date(this.baseDate);
-                            d.setDate(d.getDate() + dir);
-                            let y = d.getFullYear();
-                            let m = String(d.getMonth() + 1).padStart(2, '0');
-                            let day = String(d.getDate()).padStart(2, '0');
-                            let h = String(d.getHours()).padStart(2, '0');
-                            let min = String(d.getMinutes()).padStart(2, '0');
-                            this.currentValue = `${y}-${m}-${day}T${h}:${min}`;
-                            this.$refs.checkoutInput.dispatchEvent(new Event('change'));
-                        }
-                    }">
-                        @php 
-                            $currentTotalNights = $titular ? $titular->totalNights() : 0;
-                        @endphp
-                        <form action="{{ route('stays.group-extend', $group) }}" method="POST" class="space-y-4 bg-hostal-surface p-4 rounded-xl border border-hostal-border" x-ref="extendGroupForm"
-                              @submit.prevent="$store.confirmModal.show({{ json_encode($groupExtendMsg) }}, '{{ __('alerts.checkout.group_extend_title') }}', () => $el.submit())">
-                            @csrf
-                            <div>
-                                <div class="flex justify-between items-end mb-1.5">
-                                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider">Nueva Fecha Salida</label>
-                                    <div class="flex gap-1.5">
-                                        <button type="button" @click="addDays(1)" class="px-2 py-0.5 bg-hostal-bg border border-hostal-border text-hostal-muted rounded-md hover:text-hostal-text hover:bg-hostal-elevated transition-colors text-xs font-medium flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> 1 Día</button>
-                                    </div>
-                                </div>
-                                <input type="datetime-local" x-ref="checkoutInput" name="new_checkout_at" required x-model="currentValue"
-                                    @change="
-                                        if(currentValue) {
-                                            fetch(`/api/stays/calculate-nights?check_in={{ $titular?->check_in_at->format('Y-m-d\TH:i:s') }}&check_out=${currentValue}`)
-                                                .then(r => r.json())
-                                                .then(d => addedNights = d.nights ? d.nights - {{ $currentTotalNights }} : 0)
-                                                .catch(() => addedNights = 0);
-                                        }
-                                    "
-                                    min="{{ $currentGroupCheckout?->format('Y-m-d\TH:i') }}" 
-                                    class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
-                                <div class="mt-2 text-xs text-hostal-info font-medium" x-show="addedNights > 0" x-cloak>
-                                    <i data-lucide="info" class="w-3 h-3 inline"></i> Se agregarán <span x-text="addedNights"></span> noches extra (Add. S/ <span x-text="(addedNights * groupPrice).toFixed(2)"></span>)
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Pago Ext. (S/)</label>
-                                    <input type="number" name="payment_amount" step="0.01" min="0" placeholder="0.00" class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Motivo</label>
-                                    <input type="text" name="reason" placeholder="Opcional" class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
-                                </div>
-                            </div>
-                            <x-button type="submit" variant="secondary" class="w-full mt-2" icon="check">
-                                Confirmar Extensión Grupal
-                            </x-button>
-                        </form>
-                    </div>
-                </div>
-            </x-card>
-        @endif
 
         {{-- Facturación Grupal --}}
         <x-card title="Comprobante Grupal">
