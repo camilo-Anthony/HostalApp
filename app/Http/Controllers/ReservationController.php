@@ -234,20 +234,41 @@ class ReservationController extends Controller
     {
         $group->load(['reservations.room', 'reservations.cashMovements', 'reservations.creator']);
 
+        $reservations = $group->reservations;
+        $titular = $reservations->first();
+
+        $totalRooms = $reservations->count();
+        $cancelledCount = $reservations->where('status', 'cancelled')->count();
+        
         $totalExpectedAmount = 0;
         $totalPaid = 0;
         $totalDebt = 0;
+        $totalNightsSum = 0;
+        $groupPayments = collect();
 
-        foreach ($group->reservations as $res) {
+        foreach ($reservations as $res) {
             $expected = $res->total;
             $paid = $res->totalPaid();
             
             $totalExpectedAmount += $expected;
             $totalPaid += $paid;
             $totalDebt += max(0, $expected - $paid);
+            $totalNightsSum += $res->nights();
+            
+            $groupPayments = $groupPayments->concat($res->cashMovements);
         }
 
-        return view('reservations.group', compact('group', 'totalExpectedAmount', 'totalPaid', 'totalDebt'));
+        $avgNights = $totalRooms > 0 ? round($totalNightsSum / $totalRooms, 1) : 0;
+        $groupTotal = $totalExpectedAmount;
+        $groupPaid = $totalPaid;
+        $groupBalance = $totalExpectedAmount - $totalPaid;
+        $groupPayments = $groupPayments->sortByDesc('created_at');
+
+        return view('reservations.group', compact(
+            'group', 'titular', 'totalRooms', 'cancelledCount', 'avgNights', 
+            'groupTotal', 'groupPaid', 'groupBalance', 'totalExpectedAmount', 'totalDebt',
+            'reservations', 'groupPayments'
+        ));
     }
 
     /**
