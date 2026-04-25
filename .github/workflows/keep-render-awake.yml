@@ -1,0 +1,15 @@
+name: Keep Render App Awake
+
+on:
+  schedule:
+    # Ejecuta cada 14 minutos para evitar el apagado de Render (que ocurre a los 15 min de inactividad)
+    - cron: '*/14 * * * *'
+  workflow_dispatch: # Permite ejecutar el script manualmente desde la pestaña Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render URL
+        # Cambia la URL por tu dominio real de Render (ej. https://hostalapp-prod.onrender.com)
+        run: curl -sS ${{ secrets.RENDER_URL || 'https://hostalapp.onrender.com' }} > /dev/null
