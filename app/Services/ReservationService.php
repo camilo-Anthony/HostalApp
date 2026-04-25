@@ -71,8 +71,13 @@ class ReservationService
                     $paymentData['amount'],
                     $paymentData['method'],
                     $paymentData['reference'] ?? null,
-                    'Pago de grupo'
+                    'Pago inicial'
                 );
+
+                // Forzar sincronización de estado para que todas hereden 'confirmed' en la BD
+                foreach ($reservations as $reservation) {
+                    $reservation->syncStatus();
+                }
             }
 
             return $group;

@@ -299,6 +299,12 @@ class ReservationController extends Controller
             $data['notes'] ?? 'Pago grupal'
         );
 
+        // Forzar sincronización de estado en todas las reservas del grupo
+        // para que hereden visualmente el estado 'Confirmado' en la BD
+        foreach ($activeReservations as $res) {
+            $res->syncStatus();
+        }
+
         return back()->with('success', 'Pago de S/ ' . number_format($data['amount'], 2) . ' registrado al grupo.');
     }
 
