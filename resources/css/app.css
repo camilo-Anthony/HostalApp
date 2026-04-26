@@ -57,13 +57,13 @@
 }
 
 .light {
-    /* Light Mode Overrides */
-    --bodybg: #e2e8f0;
+    /* Light Mode Overrides (Softer & Premium) */
+    --bodybg: #f1f5f9;
     --bg: #f8fafc;
     --surface: #ffffff;
-    --border: #cbd5e1;
-    --elevated: #94a3b8;
-    --text: #0f172a;
+    --border: #e2e8f0;
+    --elevated: #cbd5e1;
+    --text: #1e293b;
     --muted: #64748b;
 
     /* Semantic Branding (Light) */
