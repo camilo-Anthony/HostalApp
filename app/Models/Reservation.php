@@ -54,8 +54,8 @@ class Reservation extends Model
 
     public function totalPaid(): float
     {
-        $incomes = (float) $this->cashMovements()->where('type', 'income')->sum('amount');
-        $refunds = (float) $this->cashMovements()->where('type', 'expense')->sum('amount');
+        $incomes = (float) $this->cashMovements->where('type', 'income')->sum('amount');
+        $refunds = (float) $this->cashMovements->where('type', 'expense')->sum('amount');
         return $incomes - $refunds;
     }
 
