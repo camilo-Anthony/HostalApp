@@ -117,7 +117,7 @@
                     <tbody class="divide-y divide-hostal-border">
                         @foreach($overdueStays as $stay)
                         <tr class="hover:bg-hostal-elevated transition-colors">
-                            <td class="px-5 py-4 font-bold text-white">{{ $stay->room_number_snapshot }}</td>
+                            <td class="px-5 py-4 font-bold text-hostal-text">{{ $stay->room_number_snapshot }}</td>
                             <td class="px-5 py-4">{{ $stay->guest_name }}</td>
                             <td class="px-5 py-4 text-hostal-danger font-semibold">{{ $stay->estimated_checkout_at->diffForHumans(now(), true) }}</td>
                             <td class="px-5 py-4 text-right">
@@ -148,7 +148,7 @@
                         @foreach($settlementsPending as $s)
                         @php $b = $s->balance(); @endphp
                         <tr class="hover:bg-hostal-elevated transition-colors">
-                            <td class="px-5 py-4 font-bold text-white">{{ $s->room_number_snapshot }}</td>
+                            <td class="px-5 py-4 font-bold text-hostal-text">{{ $s->room_number_snapshot }}</td>
                             <td class="px-5 py-4">{{ $s->guest_name }}</td>
                             <td class="px-5 py-4 font-semibold {{ $b < 0 ? 'text-hostal-info' : 'text-hostal-danger' }}">
                                 {{ $b < 0 ? 'REEMBOLSO: S/' : 'DEUDA: S/' }} {{ number_format(abs($b), 2) }}

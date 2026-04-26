@@ -2,7 +2,7 @@
 @section('title', 'Nueva Reserva')
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-white transition-colors">Reservas</a>
+    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Reservas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Nueva Reserva</span>
 </div>
@@ -165,12 +165,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-surface rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8 shadow-inner">
             <button type="button" @click="mode = 'individual'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'individual' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-white'">
+                    :class="mode === 'individual' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
                 Reserva Individual
             </button>
             <button type="button" @click="mode = 'group'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'group' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-white'">
+                    :class="mode === 'group' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
                 Reserva Grupal
             </button>
         </div>

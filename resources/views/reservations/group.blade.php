@@ -2,7 +2,7 @@
 @section('title', 'Reserva Grupal — ' . ($titular?->client_name ?? $group->code))
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-white transition-colors">Reservas</a>
+    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Reservas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>{{ $titular?->client_name ?? $group->code }}</span>
 </div>
@@ -23,7 +23,7 @@
             <div class="p-6 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-info border border-hostal-info rounded-xl flex items-center justify-center">
-                        <i data-lucide="calendar-check" class="w-6 h-6 text-white"></i>
+                        <i data-lucide="calendar-check" class="w-6 h-6 text-hostal-text"></i>
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-hostal-text">{{ $titular?->client_name ?? 'Grupo' }}</h2>
@@ -134,7 +134,7 @@
         @if($groupPayments->count() > 0)
         <x-card noPadding>
             <div x-data="{ showPayments: false }">
-                <button type="button" @click="showPayments = !showPayments" class="w-full p-4 flex justify-between items-center text-sm font-semibold text-hostal-muted hover:text-white transition-colors">
+                <button type="button" @click="showPayments = !showPayments" class="w-full p-4 flex justify-between items-center text-sm font-semibold text-hostal-muted hover:text-hostal-text transition-colors">
                     <span class="flex items-center gap-2"><i data-lucide="history" class="w-4 h-4"></i> Historial de Pagos ({{ $groupPayments->count() }})</span>
                     <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="{'rotate-180': showPayments}"></i>
                 </button>

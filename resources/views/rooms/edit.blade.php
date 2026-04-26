@@ -2,7 +2,7 @@
 @section('title', 'Editar Habitación ' . $room->number)
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('rooms.index') }}" class="text-hostal-muted hover:text-white transition-colors">Habitaciones</a>
+    <a href="{{ route('rooms.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Habitaciones</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Editar {{ $room->number }}</span>
 </div>

@@ -2,7 +2,7 @@
 @section('title', 'Nueva Venta')
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('sales.index') }}" class="text-hostal-muted hover:text-white transition-colors">Ventas</a>
+    <a href="{{ route('sales.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Ventas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Punto de Venta</span>
 </div>
@@ -52,12 +52,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-bg rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8">
             <button type="button" @click="type = 'direct'"
                     class="flex-1 py-2 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="type === 'direct' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-white'">
+                    :class="type === 'direct' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-hostal-text'">
                 💵 Venta Directa
             </button>
             <button type="button" @click="type = 'room_charge'"
                     class="flex-1 py-2 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="type === 'room_charge' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-white'">
+                    :class="type === 'room_charge' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-hostal-text'">
                 Cargo a Habitación
             </button>
         </div>
@@ -100,7 +100,7 @@
                                 </div>
                                 <div class="w-24 text-right">
                                     <label class="block text-2xs text-hostal-muted uppercase tracking-wider mb-1">Subtotal</label>
-                                    <span class="text-sm font-bold text-white" x-text="'S/ ' + subtotal(item).toFixed(2)"></span>
+                                    <span class="text-sm font-bold text-hostal-text" x-text="'S/ ' + subtotal(item).toFixed(2)"></span>
                                 </div>
                                 <div class="pt-4">
                                     <button type="button" @click="removeItem(index)"
@@ -112,7 +112,7 @@
                             </div>
                         </template>
 
-                        <button type="button" @click="addItem()" class="w-full py-2.5 border border-dashed border-hostal-border rounded-lg text-hostal-muted text-xs font-semibold uppercase tracking-wider hover:text-white hover:border-hostal-primary transition-colors">
+                        <button type="button" @click="addItem()" class="w-full py-2.5 border border-dashed border-hostal-border rounded-lg text-hostal-muted text-xs font-semibold uppercase tracking-wider hover:text-hostal-text hover:border-hostal-primary transition-colors">
                             <i data-lucide="plus" class="w-3.5 h-3.5 inline mr-1"></i> Agregar Producto
                         </button>
                     </div>
@@ -167,7 +167,7 @@
                     </div>
                     <div class="p-5 text-center">
                         <p class="text-hostal-muted text-xs uppercase tracking-wider mb-1">Total a Cobrar</p>
-                        <p class="text-4xl font-black text-white" x-text="'S/ ' + total.toFixed(2)"></p>
+                        <p class="text-4xl font-black text-hostal-text" x-text="'S/ ' + total.toFixed(2)"></p>
                     </div>
                     <div class="p-5 pt-0">
                         <x-button type="submit" variant="primary" class="w-full py-4 text-sm font-bold tracking-wider" icon="check">

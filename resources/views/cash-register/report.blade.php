@@ -3,7 +3,7 @@
 
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('cash-register.history') }}" class="text-hostal-muted hover:text-white transition-colors">Historial de Cajas</a>
+    <a href="{{ route('cash-register.history') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Historial de Cajas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Reporte de Caja #{{ $cashRegister->id }}</span>
 </div>
@@ -38,7 +38,7 @@
     {{-- Cabecera del Reporte --}}
     <x-card class="border-hostal-border mb-6">
         <div class="text-center mb-6">
-            <h1 class="text-xl font-black text-white uppercase tracking-widest">{{ $sysName }}</h1>
+            <h1 class="text-xl font-black text-hostal-text uppercase tracking-widest">{{ $sysName }}</h1>
             <p class="text-sm text-hostal-muted mt-1">Reporte Consolidado de Caja Diaria</p>
             <div class="mt-3 inline-flex items-center gap-2 bg-hostal-bg px-4 py-1.5 rounded-full border border-hostal-border">
                 <i data-lucide="hash" class="w-3.5 h-3.5 text-hostal-muted"></i>
@@ -49,12 +49,12 @@
         <div class="grid grid-cols-2 gap-4 text-sm">
             <div class="bg-hostal-bg p-3 rounded-lg border border-hostal-border">
                 <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1">Apertura</p>
-                <p class="font-semibold text-white">{{ $cashRegister->openedByUser?->name ?? '—' }}</p>
+                <p class="font-semibold text-hostal-text">{{ $cashRegister->openedByUser?->name ?? '—' }}</p>
                 <p class="text-hostal-muted">{{ $cashRegister->opened_at->format('d/m/Y H:i') }}</p>
             </div>
             <div class="bg-hostal-bg p-3 rounded-lg border border-hostal-border">
                 <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1">Cierre</p>
-                <p class="font-semibold text-white">{{ $cashRegister->closedByUser?->name ?? '—' }}</p>
+                <p class="font-semibold text-hostal-text">{{ $cashRegister->closedByUser?->name ?? '—' }}</p>
                 <p class="text-hostal-muted">{{ $cashRegister->closed_at?->format('d/m/Y H:i') ?? 'Aún abierta' }}</p>
             </div>
         </div>
@@ -65,7 +65,7 @@
         <div class="space-y-3">
             <div class="flex justify-between items-center text-sm py-2 border-b border-hostal-border">
                 <span class="text-hostal-muted">Base de Apertura</span>
-                <span class="font-bold text-white">S/ {{ number_format($cashRegister->opening_amount, 2) }}</span>
+                <span class="font-bold text-hostal-text">S/ {{ number_format($cashRegister->opening_amount, 2) }}</span>
             </div>
             <div class="flex justify-between items-center text-sm py-2 border-b border-hostal-border">
                 <span class="text-hostal-success flex items-center gap-2">
@@ -84,8 +84,8 @@
                 <span class="font-black text-hostal-primary text-lg">S/ {{ number_format($cashRegister->expected_amount, 2) }}</span>
             </div>
             <div class="flex justify-between items-center text-sm py-2 border-b border-hostal-border">
-                <span class="text-white font-semibold">Monto Físico Declarado</span>
-                <span class="font-black text-white text-lg">S/ {{ number_format($cashRegister->actual_amount, 2) }}</span>
+                <span class="text-hostal-text font-semibold">Monto Físico Declarado</span>
+                <span class="font-black text-hostal-text text-lg">S/ {{ number_format($cashRegister->actual_amount, 2) }}</span>
             </div>
             <div class="flex justify-between items-center text-sm py-3 rounded-lg px-3 {{ $diff >= 0 ? 'bg-hostal-success/10' : 'bg-hostal-danger/10' }}">
                 <span class="font-bold {{ $diff >= 0 ? 'text-hostal-success' : 'text-hostal-danger' }}">
@@ -126,7 +126,7 @@
                     </div>
                     @endforeach
                     <div class="flex justify-between items-center text-sm pt-2 mt-2 border-t-2 border-hostal-border">
-                        <span class="font-bold text-white">TOTAL INGRESOS</span>
+                        <span class="font-bold text-hostal-text">TOTAL INGRESOS</span>
                         <span class="font-black text-hostal-success">S/ {{ number_format($totalIncomes, 2) }}</span>
                     </div>
                 </div>
@@ -158,7 +158,7 @@
                     </div>
                     @endforeach
                     <div class="flex justify-between items-center text-sm pt-2 mt-2 border-t-2 border-hostal-border">
-                        <span class="font-bold text-white">TOTAL EGRESOS</span>
+                        <span class="font-bold text-hostal-text">TOTAL EGRESOS</span>
                         <span class="font-black text-hostal-danger">S/ {{ number_format($totalExpenses, 2) }}</span>
                     </div>
                 </div>

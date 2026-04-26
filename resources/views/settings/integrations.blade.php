@@ -7,7 +7,7 @@
     <form action="{{ route('settings.update') }}" method="POST">
         @csrf @method('PATCH')
         <div class="flex justify-between items-start mb-6">
-            <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <h2 class="text-base font-bold text-hostal-text flex items-center gap-2">
                 <i data-lucide="plug" class="w-5 h-5 text-hostal-muted"></i> Integraciones y API
             </h2>
             @if(isset($settings['integrations']) && $settings['integrations']->where('key', 'api.global_token')->count() > 0)

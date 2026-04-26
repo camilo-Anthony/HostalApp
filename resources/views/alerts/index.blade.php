@@ -158,7 +158,7 @@
                         <span class="text-hostal-muted text-xs">{{ $alert->module }}</span>
                         <span class="text-hostal-muted text-xs">{{ $alert->created_at->diffForHumans() }}</span>
                     </div>
-                    <p class="font-medium text-white text-sm">{{ $alert->title }}</p>
+                    <p class="font-medium text-hostal-text text-sm">{{ $alert->title }}</p>
                     <p class="text-hostal-muted text-xs mt-0.5">{{ $alert->message }}</p>
                 </div>
                 <div class="flex gap-1 shrink-0">
@@ -170,7 +170,7 @@
                     </form>
                     <form action="{{ route('alerts.dismiss', $alert) }}" method="POST">
                         @csrf @method('PATCH')
-                        <button type="submit" class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors border border-hostal-border" title="Descartar">
+                        <button type="submit" class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors border border-hostal-border" title="Descartar">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </form>

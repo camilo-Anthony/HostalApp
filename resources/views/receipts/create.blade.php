@@ -3,9 +3,9 @@
 @section('header')
 <div class="flex items-center gap-2">
     @if($stay)
-        <a href="{{ route('stays.show', $stay) }}" class="text-hostal-muted hover:text-white transition-colors">Estadía</a>
+        <a href="{{ route('stays.show', $stay) }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Estadía</a>
     @else
-        <a href="{{ route('stays.group-show', $group) }}" class="text-hostal-muted hover:text-white transition-colors">Grupo</a>
+        <a href="{{ route('stays.group-show', $group) }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Grupo</a>
     @endif
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Emitir CPE {{ $stay ? 'Individual' : 'Grupal' }}</span>
@@ -65,7 +65,7 @@
 <div class="max-w-3xl mx-auto" x-data="receiptsForm">
     {{-- Pre-visualización --}}
     <x-card class="mb-6 text-center bg-hostal-bg border-hostal-primary shadow-lg shadow-hostal-primary/5">
-        <h2 class="text-base font-bold text-white flex items-center justify-center gap-2 mb-1">
+        <h2 class="text-base font-bold text-hostal-text flex items-center justify-center gap-2 mb-1">
             <i data-lucide="file-text" class="w-5 h-5 text-hostal-primary"></i> Pre-visualización del Comprobante {{ $stay ? 'Individual' : 'Grupal' }}
         </h2>
         <p class="text-hostal-muted text-sm mb-6">Estadías finalizadas registradas a {{ $titular->guest_name }}</p>
@@ -73,13 +73,13 @@
         <div class="flex justify-around items-center flex-wrap gap-5 py-6 border-t border-b border-hostal-border">
             <div>
                 <p class="text-2xs text-hostal-muted uppercase tracking-wider mb-1">@if($stay) Noches (Hab. {{ $stay->room_number_snapshot }}) @else Noches (Total Grupo) @endif</p>
-                <div class="text-3xl font-black text-white">@if($stay) {{ $stay->totalNights() }} @else {{ $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalNights()) }} @endif</div>
+                <div class="text-3xl font-black text-hostal-text">@if($stay) {{ $stay->totalNights() }} @else {{ $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalNights()) }} @endif</div>
                 <div class="text-hostal-muted text-xs">S/ {{ number_format($stay ? $stay->totalAmount() : $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalAmount()), 2) }}</div>
             </div>
             <div class="text-2xl text-hostal-border">+</div>
             <div>
                 <p class="text-2xs text-hostal-muted uppercase tracking-wider mb-1">Consumos (Tienda)</p>
-                <div class="text-3xl font-black text-white">S/ {{ number_format($stay ? $stay->totalConsumptions() : $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalConsumptions()), 2) }}</div>
+                <div class="text-3xl font-black text-hostal-text">S/ {{ number_format($stay ? $stay->totalConsumptions() : $group->stays->where('status', '!=', 'cancelled')->sum(fn($s) => $s->totalConsumptions()), 2) }}</div>
             </div>
             <div class="text-2xl text-hostal-border">=</div>
             <div>
@@ -108,10 +108,10 @@
             @csrf
             @if(!$auroraConfigured)
             <div class="bg-hostal-warning p-4 rounded-xl flex items-start gap-3 mb-6 shadow-xl border-b-4 border-black/20">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-white shrink-0"></i>
+                <i data-lucide="shield-alert" class="w-5 h-5 text-hostal-text shrink-0"></i>
                 <div>
-                    <p class="text-sm font-bold text-white uppercase tracking-wide">Servicio SUNAT no disponible</p>
-                    <p class="text-xs text-white/90 mt-1 leading-relaxed">
+                    <p class="text-sm font-bold text-hostal-text uppercase tracking-wide">Servicio SUNAT no disponible</p>
+                    <p class="text-xs text-hostal-text/90 mt-1 leading-relaxed">
                         El sistema no tiene configurada la conexión (API Token) con Aurora/SUNAT. 
                         <strong>Solo puede emitir Notas de Venta Internas.</strong> Las Boletas y Facturas han sido bloqueadas para proteger tu correlatividad fiscal.
                     </p>

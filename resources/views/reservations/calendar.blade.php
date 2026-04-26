@@ -155,7 +155,7 @@
     <div class="cal-header">
         <div class="flex items-center gap-2">
             <x-button href="{{ route('reservations.calendar', ['month' => $prevMonth]) }}" variant="secondary" class="!px-3 !py-1 text-lg">‹</x-button>
-            <h3 class="m-0 text-base font-bold text-center min-w-48 tracking-wide text-white uppercase">{{ $monthLabel }}</h3>
+            <h3 class="m-0 text-base font-bold text-center min-w-48 tracking-wide text-hostal-text uppercase">{{ $monthLabel }}</h3>
             <x-button href="{{ route('reservations.calendar', ['month' => $nextMonth]) }}" variant="secondary" class="!px-3 !py-1 text-lg">›</x-button>
         </div>
         <x-button href="{{ route('reservations.calendar') }}" variant="secondary">
@@ -180,7 +180,7 @@
                 <div class="cal-row">
                     @foreach($days as $day)
                     <div class="cal-day-header {{ $day->isToday() ? 'today' : '' }} {{ $day->isSunday() ? 'sunday' : '' }}" {{ $day->isToday() ? 'data-today' : '' }}>
-                        <span class="font-bold text-sm {{ $day->isToday() ? 'text-white' : '' }}">{{ $day->format('d') }}</span>
+                        <span class="font-bold text-sm {{ $day->isToday() ? 'text-hostal-text' : '' }}">{{ $day->format('d') }}</span>
                         <span class="font-semibold text-2xs uppercase tracking-wider {{ $day->isToday() ? 'text-hostal-info' : 'text-hostal-muted' }}">{{ strtoupper(substr($day->locale('es')->dayName, 0, 3)) }}</span>
                     </div>
                     @endforeach

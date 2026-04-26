@@ -212,7 +212,7 @@
                             <i data-lucide="check-circle" class="w-5 h-5 flex-shrink-0"></i>
                             <span class="text-sm font-bold">{{ session('success') }}</span>
                         </div>
-                        <button @click="show = false" class="text-white/70 hover:text-white transition-colors">
+                        <button @click="show = false" class="text-hostal-text/70 hover:text-hostal-text transition-colors">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -225,7 +225,7 @@
                             <i data-lucide="alert-circle" class="w-5 h-5 flex-shrink-0"></i>
                             <span class="text-sm font-bold">{{ session('error') }}</span>
                         </div>
-                        <button @click="show = false" class="text-white/70 hover:text-white transition-colors">
+                        <button @click="show = false" class="text-hostal-text/70 hover:text-hostal-text transition-colors">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -238,7 +238,7 @@
                             <i data-lucide="alert-triangle" class="w-5 h-5 flex-shrink-0"></i>
                             <span class="text-sm font-bold">{{ session('warning') }}</span>
                         </div>
-                        <button @click="show = false" class="text-white/70 hover:text-white transition-colors">
+                        <button @click="show = false" class="text-hostal-text/70 hover:text-hostal-text transition-colors">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -258,7 +258,7 @@
                                 </ul>
                             </div>
                         </div>
-                        <button @click="show = false" class="text-white/70 hover:text-white transition-colors self-start mt-0.5">
+                        <button @click="show = false" class="text-hostal-text/70 hover:text-hostal-text transition-colors self-start mt-0.5">
                             <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
                     </div>

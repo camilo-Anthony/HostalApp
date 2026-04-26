@@ -3,7 +3,7 @@
 
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('cash-register.history') }}" class="text-hostal-muted hover:text-white transition-colors">Historial de Cajas</a>
+    <a href="{{ route('cash-register.history') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Historial de Cajas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Corte de Caja #{{ $cashRegister->id }}</span>
 </div>
@@ -33,12 +33,12 @@
         <div class="p-6 grid grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
                 <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1">Apertura</p>
-                <p class="text-sm font-semibold text-white">{{ $cashRegister->openedByUser?->name ?? '—' }}</p>
+                <p class="text-sm font-semibold text-hostal-text">{{ $cashRegister->openedByUser?->name ?? '—' }}</p>
                 <p class="text-sm text-hostal-muted">{{ $cashRegister->opened_at->format('d/m/Y H:i') }}</p>
             </div>
             <div>
                 <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1">Cierre</p>
-                <p class="text-sm font-semibold text-white">{{ $cashRegister->closedByUser?->name ?? '—' }}</p>
+                <p class="text-sm font-semibold text-hostal-text">{{ $cashRegister->closedByUser?->name ?? '—' }}</p>
                 <p class="text-sm text-hostal-muted">{{ $cashRegister->closed_at?->format('d/m/Y H:i') ?? '—' }}</p>
             </div>
             <div class="lg:col-span-2 border-t lg:border-t-0 lg:border-l border-hostal-border pt-4 lg:pt-0 lg:pl-6">
@@ -54,7 +54,7 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
             <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Base Fija</p>
-            <p class="text-xl font-bold text-white">S/ {{ number_format($cashRegister->opening_amount, 2) }}</p>
+            <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($cashRegister->opening_amount, 2) }}</p>
         </x-card>
         
         <x-card class="border-hostal-primary text-center flex flex-col items-center justify-center py-5 bg-hostal-primary-soft shadow-lg">
@@ -63,8 +63,8 @@
         </x-card>
         
         <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
-            <p class="text-xs font-semibold text-white uppercase tracking-wider mb-2">Físico Registrado</p>
-            <p class="text-xl font-bold text-white">S/ {{ number_format($cashRegister->actual_amount, 2) }}</p>
+            <p class="text-xs font-semibold text-hostal-text uppercase tracking-wider mb-2">Físico Registrado</p>
+            <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($cashRegister->actual_amount, 2) }}</p>
         </x-card>
         
         @php $diff = (float)$cashRegister->difference; @endphp
@@ -82,7 +82,7 @@
         {{-- Ingresos --}}
         <x-card noPadding class="border-hostal-border">
             <div class="p-4 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
-                <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-hostal-text uppercase tracking-wider flex items-center gap-2">
                     <i data-lucide="arrow-down-circle" class="w-4 h-4 text-hostal-success"></i> Ingresos
                     <span class="text-hostal-muted font-normal">({{ $cashRegister->incomes->count() }})</span>
                 </h2>
@@ -134,7 +134,7 @@
         {{-- Egresos --}}
         <x-card noPadding class="border-hostal-border">
             <div class="p-4 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
-                <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-hostal-text uppercase tracking-wider flex items-center gap-2">
                     <i data-lucide="arrow-up-circle" class="w-4 h-4 text-hostal-danger"></i> Egresos
                     <span class="text-hostal-muted font-normal">({{ $cashRegister->expenses->count() }})</span>
                 </h2>

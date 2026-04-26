@@ -2,7 +2,7 @@
 @section('title', 'Grupo — ' . ($activeGroupStays->first()?->guest_name ?? $group->code))
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-white transition-colors">Estadías</a>
+    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Estadías</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>{{ $activeGroupStays->first()?->guest_name ?? $group->code }}</span>
 </div>
@@ -36,10 +36,10 @@
             <div class="p-6 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-primary border border-hostal-primary rounded-xl flex items-center justify-center">
-                        <i data-lucide="users" class="w-6 h-6 text-white"></i>
+                        <i data-lucide="users" class="w-6 h-6 text-hostal-text"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl font-bold text-white">{{ $activeGroupStays->first()?->guest_name ?? 'Grupo' }}</h2>
+                        <h2 class="text-xl font-bold text-hostal-text">{{ $activeGroupStays->first()?->guest_name ?? 'Grupo' }}</h2>
                         <p class="text-sm font-semibold text-hostal-muted mt-0.5">{{ $group->code }}</p>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                 <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4">
                     <div class="col-span-2">
                         <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Huésped Titular</p>
-                        <p class="text-base font-semibold text-white">{{ $titular->guest_name }}</p>
+                        <p class="text-base font-semibold text-hostal-text">{{ $titular->guest_name }}</p>
                     </div>
                     <div class="col-span-2">
                         <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">DNI/RUC</p>
@@ -80,7 +80,7 @@
 
                     <div class="col-span-2 md:col-span-1">
                         <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Habitaciones</p>
-                        <p class="text-base font-semibold text-white">{{ $totalRooms }}</p>
+                        <p class="text-base font-semibold text-hostal-text">{{ $totalRooms }}</p>
                     </div>
                     <div class="col-span-2 md:col-span-1">
                         <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Teléfono</p>
@@ -102,15 +102,15 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-hostal-surface border border-hostal-border rounded-lg p-3">
                 <p class="text-xs text-hostal-muted font-semibold uppercase tracking-wider">Habitaciones</p>
-                <p class="text-xl font-black text-white mt-1">{{ $totalRooms }}</p>
+                <p class="text-xl font-black text-hostal-text mt-1">{{ $totalRooms }}</p>
             </div>
             <div class="bg-hostal-surface border border-hostal-border rounded-lg p-3">
                 <p class="text-xs text-hostal-muted font-semibold uppercase tracking-wider">Noches Prom.</p>
-                <p class="text-xl font-black text-white mt-1">{{ $avgNights }}</p>
+                <p class="text-xl font-black text-hostal-text mt-1">{{ $avgNights }}</p>
             </div>
             <div class="bg-hostal-surface border border-hostal-border rounded-lg p-3">
                 <p class="text-xs text-hostal-muted font-semibold uppercase tracking-wider">Consumido</p>
-                <p class="text-xl font-black text-white mt-1">S/ {{ number_format($groupTotalAmount, 2) }}</p>
+                <p class="text-xl font-black text-hostal-text mt-1">S/ {{ number_format($groupTotalAmount, 2) }}</p>
             </div>
             <div class="bg-hostal-surface border {{ round($groupBalance, 2) > 0 ? 'border-hostal-danger/50' : 'border-hostal-success/50' }} rounded-lg p-3">
                 <p class="text-xs font-semibold uppercase tracking-wider {{ round($groupBalance, 2) > 0 ? 'text-hostal-danger' : 'text-hostal-success' }}">Balance</p>
@@ -173,7 +173,7 @@
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 whitespace-nowrap text-center text-hostal-text">{{ $gStay->totalNights() }}</td>
-                                <td class="px-5 py-3 whitespace-nowrap text-right text-white font-semibold">S/ {{ number_format($gTotal, 2) }}</td>
+                                <td class="px-5 py-3 whitespace-nowrap text-right text-hostal-text font-semibold">S/ {{ number_format($gTotal, 2) }}</td>
                                 <td class="px-5 py-3 whitespace-nowrap text-right text-hostal-success font-medium">S/ {{ number_format($gPaid, 2) }}</td>
                                 <td class="px-5 py-3 whitespace-nowrap text-right font-bold {{ round($gBal, 2) > 0 ? 'text-hostal-danger' : 'text-hostal-success' }}">
                                     S/ {{ number_format(abs($gBal), 2) }}
@@ -186,7 +186,7 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3 whitespace-nowrap text-right">
-                                    <a href="{{ route('stays.show', $gStay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors" title="Ver Estadía">
+                                    <a href="{{ route('stays.show', $gStay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors" title="Ver Estadía">
                                         <i data-lucide="eye" class="w-4 h-4"></i>
                                     </a>
                                 </td>
@@ -196,7 +196,7 @@
                     <tfoot class="border-t-2 border-hostal-border bg-hostal-bg">
                         <tr class="font-bold text-sm">
                             <td class="px-5 py-3 text-hostal-text uppercase tracking-wider text-xs" colspan="4">Total Grupo</td>
-                            <td class="px-5 py-3 text-right text-white">S/ {{ number_format($groupTotalAmount, 2) }}</td>
+                            <td class="px-5 py-3 text-right text-hostal-text">S/ {{ number_format($groupTotalAmount, 2) }}</td>
                             <td class="px-5 py-3 text-right text-hostal-success">S/ {{ number_format($groupTotalPaid, 2) }}</td>
                             <td class="px-5 py-3 text-right {{ round($groupBalance, 2) > 0 ? 'text-hostal-danger' : 'text-hostal-success' }}">
                                 S/ {{ number_format(abs($groupBalance), 2) }}
@@ -212,7 +212,7 @@
         @if($groupPayments->count() > 0)
             <x-card noPadding>
                 <div x-data="{ expanded: false }">
-                    <button type="button" @click="expanded = !expanded" class="w-full flex justify-between items-center px-5 py-3 text-sm font-semibold text-hostal-muted hover:text-white transition-colors">
+                    <button type="button" @click="expanded = !expanded" class="w-full flex justify-between items-center px-5 py-3 text-sm font-semibold text-hostal-muted hover:text-hostal-text transition-colors">
                         <span class="flex items-center gap-2"><i data-lucide="receipt" class="w-4 h-4"></i> Historial de Pagos ({{ $groupPayments->count() }})</span>
                         <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="{'rotate-180': expanded}"></i>
                     </button>
@@ -267,13 +267,13 @@
                 @foreach($activeGroupStays as $gStay)
                     <div class="flex justify-between items-center">
                         <span class="text-hostal-muted text-sm">Hab. {{ $gStay->room_number_snapshot }} ({{ $gStay->totalNights() }} noches)</span>
-                        <span class="font-semibold text-white">S/ {{ number_format($gStay->totalAmount() + $gStay->totalConsumptions(), 2) }}</span>
+                        <span class="font-semibold text-hostal-text">S/ {{ number_format($gStay->totalAmount() + $gStay->totalConsumptions(), 2) }}</span>
                     </div>
                 @endforeach
 
                 <div class="flex justify-between items-center border-t border-hostal-border pt-4">
                     <span class="font-bold text-hostal-text">TOTAL CONSUMIDO</span>
-                    <span class="text-lg font-black text-white">S/ {{ number_format($groupTotalAmount, 2) }}</span>
+                    <span class="text-lg font-black text-hostal-text">S/ {{ number_format($groupTotalAmount, 2) }}</span>
                 </div>
                 <div class="flex justify-between items-center">
                     <span class="text-hostal-success text-sm font-semibold">Pagos Adelantados</span>
@@ -338,7 +338,7 @@
                                         <i data-lucide="file-check-2" class="w-5 h-5"></i>
                                     </div>
                                     <div>
-                                        <p class="text-white font-bold">{{ $activeGroupReceipt->formatNumber() }}</p>
+                                        <p class="text-hostal-text font-bold">{{ $activeGroupReceipt->formatNumber() }}</p>
                                         <p class="text-xs text-hostal-muted">Total: S/ {{ number_format($activeGroupReceipt->total_amount, 2) }}</p>
                                     </div>
                                 </div>

@@ -27,7 +27,7 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-6">
             <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Fondo Apertura</p>
-            <p class="text-2xl font-bold text-white">S/ {{ number_format($activeCash->opening_amount, 2) }}</p>
+            <p class="text-2xl font-bold text-hostal-text">S/ {{ number_format($activeCash->opening_amount, 2) }}</p>
         </x-card>
         
         <x-card class="border-hostal-success text-center flex flex-col items-center justify-center py-6">
@@ -278,7 +278,7 @@
                 <i data-lucide="lock" class="w-8 h-8 text-hostal-muted"></i>
             </div>
             
-            <h2 class="text-xl font-bold text-white mb-2">Turno Administrativo Cerrado</h2>
+            <h2 class="text-xl font-bold text-hostal-text mb-2">Turno Administrativo Cerrado</h2>
             <p class="text-sm text-hostal-muted leading-relaxed mb-8">
                 Inicie apertura con un monto base físico en el cajón monetario para validar y auditar las operaciones de pagos, estadías, ventas de bar y otros registros.
             </p>

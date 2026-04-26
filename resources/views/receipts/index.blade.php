@@ -19,7 +19,7 @@
         </div>
         <x-button type="submit" variant="secondary" icon="search" class="h-[38px]">Filtrar</x-button>
         @if(request('type'))
-            <a href="{{ route('receipts.index') }}" class="text-xs text-hostal-muted hover:text-white transition-colors px-2 py-2">Limpiar</a>
+            <a href="{{ route('receipts.index') }}" class="text-xs text-hostal-muted hover:text-hostal-text transition-colors px-2 py-2">Limpiar</a>
         @endif
     </form>
 </x-card>
@@ -44,16 +44,16 @@
                 <tr class="hover:bg-hostal-elevated transition-colors {{ $receipt->status === 'annulled' ? 'opacity-40' : '' }}">
                     <td class="px-5 py-3 text-hostal-muted whitespace-nowrap">{{ $receipt->issued_at->format('d/m/Y H:i') }}</td>
                     <td class="px-5 py-3">
-                        <span class="font-bold text-white block">{{ $receipt->formatNumber() }}</span>
+                        <span class="font-bold text-hostal-text block">{{ $receipt->formatNumber() }}</span>
                         <span class="text-2xs text-hostal-muted uppercase">{{ ucfirst($receipt->type) }}</span>
                     </td>
                     <td class="px-5 py-3">
-                        <span class="font-medium text-white">{{ $receipt->client_name }}</span>
+                        <span class="font-medium text-hostal-text">{{ $receipt->client_name }}</span>
                         @if($receipt->client_document)
                             <span class="text-xs text-hostal-muted block">Doc: {{ $receipt->client_document }}</span>
                         @endif
                     </td>
-                    <td class="px-5 py-3 text-right font-bold text-white">S/ {{ number_format($receipt->total_amount, 2) }}</td>
+                    <td class="px-5 py-3 text-right font-bold text-hostal-text">S/ {{ number_format($receipt->total_amount, 2) }}</td>
                     <td class="px-5 py-3 text-center">
                         @if($receipt->status === 'issued')
                             <x-badge variant="primary">EMITIDO</x-badge>

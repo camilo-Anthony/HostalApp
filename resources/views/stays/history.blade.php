@@ -2,7 +2,7 @@
 @section('title', 'Historial de Estadías')
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-white transition-colors">Estadías</a>
+    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Estadías</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Historial</span>
 </div>
@@ -87,7 +87,7 @@
                         S/ {{ number_format($stay->totalPaid(), 2) }}
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-right">
-                        <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
+                        <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
                             <i data-lucide="eye" class="w-4 h-4"></i>
                         </a>
                     </td>

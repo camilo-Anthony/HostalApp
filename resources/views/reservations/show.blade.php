@@ -2,7 +2,7 @@
 @section('title', 'Reserva — Hab. ' . $reservation->room_number_snapshot)
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-white transition-colors">Reservas</a>
+    <a href="{{ route('reservations.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Reservas</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Reserva Hab. {{ $reservation->room_number_snapshot }}</span>
 </div>
@@ -34,7 +34,7 @@
                 <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2">
                     <i data-lucide="calendar" class="w-4 h-4 text-hostal-primary"></i> Modificar Reserva
                 </h3>
-                <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="text-hostal-muted hover:text-white">
+                <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="text-hostal-muted hover:text-hostal-text">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -62,7 +62,7 @@
                 </div>
 
                 <div class="flex justify-end gap-3 mt-6">
-                    <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-hostal-text hover:text-white transition-colors">Cancelar</button>
+                    <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-hostal-text hover:text-hostal-text transition-colors">Cancelar</button>
                     <x-button type="submit" variant="primary">Guardar Cambios</x-button>
                 </div>
             </form>
@@ -96,9 +96,9 @@
                         @foreach($reservation->group->reservations->sortBy('room_number_snapshot') as $gRes)
                             @if($gRes->id !== $reservation->id)
                                 <a href="{{ route('reservations.show', $gRes) }}" 
-                                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-hostal-bg border border-hostal-border text-sm hover:border-hostal-primary hover:text-white transition-all group shadow-sm">
-                                    <span class="font-bold text-hostal-text group-hover:text-white">{{ $gRes->room_number_snapshot }}</span>
-                                    <span class="text-xs text-hostal-muted group-hover:text-white/80 truncate max-w-[120px]">{{ $gRes->client_name }}</span>
+                                   class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-hostal-bg border border-hostal-border text-sm hover:border-hostal-primary hover:text-hostal-text transition-all group shadow-sm">
+                                    <span class="font-bold text-hostal-text group-hover:text-hostal-text">{{ $gRes->room_number_snapshot }}</span>
+                                    <span class="text-xs text-hostal-muted group-hover:text-hostal-text/80 truncate max-w-[120px]">{{ $gRes->client_name }}</span>
                                     <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity"></i>
                                 </a>
                             @endif

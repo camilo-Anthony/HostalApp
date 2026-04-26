@@ -32,7 +32,7 @@
         </div>
         <x-button type="submit" variant="secondary" icon="search" class="h-[38px]">Filtrar</x-button>
         @if(request()->hasAny(['module', 'user_id']))
-            <a href="{{ route('audit.index') }}" class="text-xs text-hostal-muted hover:text-white transition-colors px-2 py-2">Limpiar</a>
+            <a href="{{ route('audit.index') }}" class="text-xs text-hostal-muted hover:text-hostal-text transition-colors px-2 py-2">Limpiar</a>
         @endif
     </form>
 </x-card>
@@ -54,7 +54,7 @@
                 @forelse($logs as $log)
                 <tr class="hover:bg-hostal-elevated transition-colors">
                     <td class="px-5 py-3 text-hostal-muted whitespace-nowrap">{{ $log->created_at->format('d/m/Y H:i') }}</td>
-                    <td class="px-5 py-3 text-white font-medium">{{ $log->user?->name ?? 'Sistema' }}</td>
+                    <td class="px-5 py-3 text-hostal-text font-medium">{{ $log->user?->name ?? 'Sistema' }}</td>
                     @php
                         $actionMap = [
                             'created' => ['Creó Registro', 'bg-hostal-primary-soft text-hostal-primary'],
@@ -83,7 +83,7 @@
                             @foreach($log->new_values as $k => $v)
                                 @if(!in_array($k, ['created_at', 'updated_at', 'password']))
                                     <span class="text-hostal-muted">{{ str_replace('_', ' ', ucfirst($k)) }}:</span>
-                                    <strong class="text-white">
+                                    <strong class="text-hostal-text">
                                         @if(is_bool($v)) {{ $v ? 'Sí' : 'No' }}
                                         @else {{ is_array($v) ? 'Datos múltiples' : $v }}
                                         @endif

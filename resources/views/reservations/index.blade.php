@@ -88,7 +88,7 @@
                                     <i data-lucide="users" class="w-4 h-4"></i>
                                 </a>
                             @endif
-                            <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors" title="Ver Detalle">
+                            <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors" title="Ver Detalle">
                                 <i data-lucide="eye" class="w-4 h-4"></i>
                             </a>
                         </div>

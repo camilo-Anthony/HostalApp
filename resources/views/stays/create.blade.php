@@ -2,7 +2,7 @@
 @section('title', 'Nuevo Registro')
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-white transition-colors">Estadías</a>
+    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Estadías</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Nuevo Registro</span>
 </div>
@@ -159,12 +159,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-bg rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8">
             <button type="button" @click="mode = 'individual'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'individual' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-white'">
+                    :class="mode === 'individual' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-hostal-text'">
                 Individual
             </button>
             <button type="button" @click="mode = 'group'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'group' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-white'">
+                    :class="mode === 'group' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-hostal-text'">
                 Grupal (Varias Hab.)
             </button>
         </div>
@@ -268,7 +268,7 @@
                                         <div class="w-7 h-7 rounded bg-hostal-surface border border-hostal-border flex items-center justify-center">
                                             <i data-lucide="key" class="w-3.5 h-3.5 text-hostal-muted"></i>
                                         </div>
-                                        <span class="text-sm font-bold text-white px-1" x-text="room.name"></span>
+                                        <span class="text-sm font-bold text-hostal-text px-1" x-text="room.name"></span>
                                         <input type="hidden" :name="`rooms[${index}][id]`" :value="room.id" :disabled="mode !== 'group'">
                                     </div>
                                     <div class="w-24 relative">

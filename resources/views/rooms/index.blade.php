@@ -71,7 +71,7 @@
             
 
             <div class="flex justify-between items-start mb-4">
-                <span class="text-[34px] leading-none font-black text-white tracking-tight">{{ $room->number }}</span>
+                <span class="text-[34px] leading-none font-black text-hostal-text tracking-tight">{{ $room->number }}</span>
                 <x-badge variant="{{ $ui['variant'] }}">{{ $ui['label'] }}</x-badge>
             </div>
 

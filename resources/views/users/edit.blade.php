@@ -2,7 +2,7 @@
 @section('title', 'Editar Usuario')
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('users.index') }}" class="text-hostal-muted hover:text-white transition-colors">Usuarios</a>
+    <a href="{{ route('users.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Usuarios</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Editar: {{ $user->name }}</span>
 </div>

@@ -2,7 +2,7 @@
 @section('title', 'Estadía — Hab. ' . $stay->room_number_snapshot)
 @section('header')
 <div class="flex items-center gap-2">
-    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-white transition-colors">Estadías</a>
+    <a href="{{ route('stays.index') }}" class="text-hostal-muted hover:text-hostal-text transition-colors">Estadías</a>
     <i data-lucide="chevron-right" class="w-4 h-4 text-hostal-muted"></i>
     <span>Hab. {{ $stay->room_number_snapshot }}</span>
 </div>
@@ -64,8 +64,8 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-hostal-muted group-hover:text-white transition-colors">Ver Panel Grupal</span>
-                    <i data-lucide="arrow-right" class="w-4 h-4 text-hostal-muted group-hover:text-white transition-colors"></i>
+                    <span class="text-xs font-semibold text-hostal-muted group-hover:text-hostal-text transition-colors">Ver Panel Grupal</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-hostal-muted group-hover:text-hostal-text transition-colors"></i>
                 </div>
             </a>
         @endif
@@ -75,10 +75,10 @@
             <div class="p-6 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-primary border border-hostal-primary rounded-xl flex items-center justify-center">
-                        <i data-lucide="bed-double" class="w-6 h-6 text-white"></i>
+                        <i data-lucide="bed-double" class="w-6 h-6 text-hostal-text"></i>
                     </div>
                     <div>
-                        <h2 class="text-xl font-bold text-white">Habitación {{ $stay->room_number_snapshot }}</h2>
+                        <h2 class="text-xl font-bold text-hostal-text">Habitación {{ $stay->room_number_snapshot }}</h2>
                         <p class="text-sm font-semibold text-hostal-muted mt-0.5">Gestión de Alojamiento y Consumos</p>
                     </div>
                 </div>
@@ -93,7 +93,7 @@
             <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-y-6 gap-x-4">
                 <div class="col-span-2">
                     <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Huésped Titular</p>
-                    <p class="text-base font-semibold text-white">{{ $stay->guest_name }}</p>
+                    <p class="text-base font-semibold text-hostal-text">{{ $stay->guest_name }}</p>
                 </div>
                 <div class="col-span-2">
                     <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">DNI/RUC</p>
@@ -102,7 +102,7 @@
                 
                 <div class="col-span-2 md:col-span-1">
                     <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Costo Noche</p>
-                    <p class="text-base font-semibold text-white">S/ {{ number_format($stay->price_per_night, 2) }}</p>
+                    <p class="text-base font-semibold text-hostal-text">S/ {{ number_format($stay->price_per_night, 2) }}</p>
                 </div>
                 <div class="col-span-2 md:col-span-1">
                     <p class="text-xs uppercase tracking-wider font-semibold text-hostal-muted mb-1">Total Noches</p>
@@ -162,13 +162,13 @@
                                         <div class="flex flex-col gap-1">
                                             @foreach($sale->items as $item)
                                                 <div class="text-sm flex items-center gap-2 text-hostal-text">
-                                                    <span class="font-semibold text-white">x{{ $item->quantity }}</span> {{ $item->product_name_snapshot }} 
+                                                    <span class="font-semibold text-hostal-text">x{{ $item->quantity }}</span> {{ $item->product_name_snapshot }} 
                                                     <span class="text-hostal-muted text-xs">(S/ {{ number_format($item->subtotal, 2) }})</span>
                                                 </div>
                                             @endforeach
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3 font-bold text-white text-right">S/ {{ number_format($sale->total, 2) }}</td>
+                                    <td class="px-4 py-3 font-bold text-hostal-text text-right">S/ {{ number_format($sale->total, 2) }}</td>
                                     <td class="px-4 py-3 text-hostal-muted text-xs">{{ $sale->creator?->name ?? '—' }}</td>
                                 </tr>
                             @endforeach
@@ -234,7 +234,7 @@
                         <thead class="sticky top-0 z-10 bg-hostal-bg border-b border-hostal-border text-xs uppercase text-hostal-muted">
                             <tr>
                                 <th class="px-4 py-2 font-semibold">Salida Anterior</th>
-                                <th class="px-4 py-2 font-semibold text-white">Salida Nueva</th>
+                                <th class="px-4 py-2 font-semibold text-hostal-text">Salida Nueva</th>
                                 <th class="px-4 py-2 font-semibold">Motivo</th>
                             </tr>
                         </thead>
@@ -269,17 +269,17 @@
             <div class="p-5 space-y-4 text-base">
                 <div class="flex justify-between items-center">
                     <span class="text-hostal-muted text-sm">{{ $stay->totalNights() }} noches × S/ {{ number_format($stay->price_per_night, 2) }}</span>
-                    <span class="font-semibold text-white">S/ {{ number_format($stay->totalAmount(), 2) }}</span>
+                    <span class="font-semibold text-hostal-text">S/ {{ number_format($stay->totalAmount(), 2) }}</span>
                 </div>
                 @if($stay->totalConsumptions() > 0)
                     <div class="flex justify-between items-center">
                         <span class="text-hostal-muted text-sm">Productos Consumidos</span>
-                        <span class="font-semibold text-white">S/ {{ number_format($stay->totalConsumptions(), 2) }}</span>
+                        <span class="font-semibold text-hostal-text">S/ {{ number_format($stay->totalConsumptions(), 2) }}</span>
                     </div>
                 @endif
                 <div class="flex justify-between items-center border-t border-hostal-border pt-4">
                     <span class="font-bold text-hostal-text">TOTAL CONSUMIDO</span>
-                    <span class="text-lg font-black text-white">S/ {{ number_format($stay->totalAmount() + $stay->totalConsumptions(), 2) }}</span>
+                    <span class="text-lg font-black text-hostal-text">S/ {{ number_format($stay->totalAmount() + $stay->totalConsumptions(), 2) }}</span>
                 </div>
                 <div class="flex justify-between items-center">
                     <span class="text-hostal-success text-sm font-semibold">Pagos Adelantados</span>
@@ -339,7 +339,7 @@
             {{-- Extender Estadía --}}
             <x-card>
                 <div x-data="{ expanded: false }">
-                    <button type="button" @click="expanded = !expanded" class="w-full flex justify-between items-center text-sm font-semibold text-hostal-muted hover:text-white transition-colors py-1">
+                    <button type="button" @click="expanded = !expanded" class="w-full flex justify-between items-center text-sm font-semibold text-hostal-muted hover:text-hostal-text transition-colors py-1">
                         <span class="flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4"></i> Extender Estadía</span>
                         <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" :class="{'rotate-180': expanded}"></i>
                     </button>

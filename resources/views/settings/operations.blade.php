@@ -6,7 +6,7 @@
 <x-card>
     <form action="{{ route('settings.update') }}" method="POST">
         @csrf @method('PATCH')
-        <h2 class="text-base font-bold text-white flex items-center gap-2 mb-6">
+        <h2 class="text-base font-bold text-hostal-text flex items-center gap-2 mb-6">
             <i data-lucide="settings" class="w-5 h-5 text-hostal-muted"></i> Reglas Operativas
         </h2>
         
@@ -49,7 +49,7 @@
 
 {{-- Tipos de Habitación --}}
 <x-card class="mt-6">
-    <h2 class="text-base font-bold text-white flex items-center gap-2 mb-6">
+    <h2 class="text-base font-bold text-hostal-text flex items-center gap-2 mb-6">
         <i data-lucide="bed-double" class="w-5 h-5 text-hostal-muted"></i> Tipos de Habitación
     </h2>
     <p class="text-xs text-hostal-muted mb-5">Defina los tipos de habitación que maneja su establecimiento. No se puede eliminar un tipo si hay habitaciones usándolo.</p>
@@ -63,7 +63,7 @@
                         <i data-lucide="bed-double" class="w-4 h-4 text-hostal-primary"></i>
                     </span>
                     <div>
-                        <span class="text-sm font-semibold text-white">{{ $label }}</span>
+                        <span class="text-sm font-semibold text-hostal-text">{{ $label }}</span>
                         <span class="text-2xs text-hostal-muted ml-2 font-mono">{{ $slug }}</span>
                     </div>
                     @php $roomCount = \App\Models\Room::where('type', $slug)->count(); @endphp

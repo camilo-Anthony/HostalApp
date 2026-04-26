@@ -22,7 +22,7 @@
     </x-card>
     <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
         <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Total Registros</p>
-        <p class="text-2xl font-black text-white">{{ $sales->total() }}</p>
+        <p class="text-2xl font-black text-hostal-text">{{ $sales->total() }}</p>
     </x-card>
 </div>
 
@@ -58,10 +58,10 @@
                             <span class="text-sm">{{ $item->product_name_snapshot }} <span class="text-hostal-muted">×{{ $item->quantity }}</span></span>@if(!$loop->last)<span class="text-hostal-border mx-1">·</span>@endif
                         @endforeach
                     </td>
-                    <td class="px-5 py-3 text-right font-bold text-white whitespace-nowrap">S/ {{ number_format($sale->total, 2) }}</td>
+                    <td class="px-5 py-3 text-right font-bold text-hostal-text whitespace-nowrap">S/ {{ number_format($sale->total, 2) }}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
                         @if($sale->stay)
-                            <a href="{{ route('stays.show', $sale->stay) }}" class="text-hostal-primary hover:text-white transition-colors text-sm font-medium">
+                            <a href="{{ route('stays.show', $sale->stay) }}" class="text-hostal-primary hover:text-hostal-text transition-colors text-sm font-medium">
                                 Hab. {{ $sale->stay->room_number_snapshot }}
                             </a>
                         @else

@@ -60,7 +60,7 @@
                     <td class="px-5 py-3 text-right">
                         <div class="flex gap-1 justify-end">
                             <a href="{{ route('users.edit', $user) }}"
-                               class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
+                               class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
                                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                             </a>
                             @if(!$user->is_protected)

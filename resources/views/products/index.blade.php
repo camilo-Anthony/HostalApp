@@ -55,7 +55,7 @@
                     <tbody class="divide-y divide-hostal-border text-sm">
                         @forelse($products as $product)
                         <tr class="hover:bg-hostal-elevated transition-colors {{ !$product->is_active ? 'opacity-40' : '' }}">
-                            <td class="px-5 py-3 font-medium text-white">{{ $product->name }}</td>
+                            <td class="px-5 py-3 font-medium text-hostal-text">{{ $product->name }}</td>
                             <td class="px-5 py-3 text-hostal-muted capitalize">{{ $product->category ?? '—' }}</td>
                             <td class="px-5 py-3 text-right font-bold text-hostal-text">S/ {{ number_format($product->price, 2) }}</td>
                             <td class="px-5 py-3 text-center">
@@ -76,7 +76,7 @@
                                 <div class="flex gap-1 justify-end">
                                     <button type="button"
                                             @click="startEdit({{ $product->id }}, '{{ addslashes($product->name) }}', '{{ addslashes($product->category) }}', {{ $product->price }}, {{ $product->stock ?? 'null' }})"
-                                            class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
+                                            class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
                                         <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                     </button>
                                     <form action="{{ route('products.toggle', $product) }}" method="POST"
@@ -191,7 +191,7 @@
                     <x-button type="submit" variant="primary" class="w-full" icon="save">
                         Guardar Cambios
                     </x-button>
-                    <button type="button" @click="cancelEdit()" class="w-full text-center text-xs text-hostal-muted hover:text-white transition-colors py-2">
+                    <button type="button" @click="cancelEdit()" class="w-full text-center text-xs text-hostal-muted hover:text-hostal-text transition-colors py-2">
                         Cancelar Edición
                     </button>
                 </form>

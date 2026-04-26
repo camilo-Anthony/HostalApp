@@ -72,7 +72,7 @@
                         @endif
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-center">
-                        <a href="{{ route('cash-register.show', $reg) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-elevated transition-colors">
+                        <a href="{{ route('cash-register.show', $reg) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
                             <i data-lucide="eye" class="w-4 h-4"></i>
                         </a>
                     </td>
