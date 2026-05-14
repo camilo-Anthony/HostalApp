@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostalApp — Framed Workspace (Colapsable)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#050505; color:#fafafa; padding:20px; height:100vh; display:flex; flex-direction:column; }
+h1 { text-align:center; font-size:22px; margin-bottom:6px; color:#fafafa; }
+.sub { text-align:center; font-size:13px; color:#71717a; margin-bottom:24px; }
+
+/* UTILS */
+.nav-section { font-size:10px; color:#71717a; text-transform:uppercase; letter-spacing:1px; padding:12px 10px 4px; font-weight:600; transition: opacity 0.2s; white-space:nowrap; }
+.nav-item { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:6px; font-size:13px; color:#a1a1aa; cursor:pointer; margin-bottom:2px; font-weight:500; text-decoration:none; white-space:nowrap; transition:all 0.2s; }
+.nav-item:hover { color:#fafafa; background:rgba(255,255,255,0.05); }
+.nav-item.active { background:rgba(37,99,235,0.15); color:#60a5fa; font-weight:600; border-radius:6px; position:relative; }
+/* .nav-item.active::before { content:''; position:absolute; left:0; top:10%; height:80%; width:3px; background:#3b82f6; border-radius:3px; } */
+
+.nav-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+.nav-text { opacity:1; transition:opacity 0.2s; }
+
+/* LAYOUT: THE APP */
+.app { display:flex; flex:1; background:#000000; padding:12px; gap:12px; overflow:hidden;}
+
+/* SIDEBAR COLLAPSABLE LOGIC */
+.sidebar { width:220px; background:transparent; display:flex; flex-direction:column; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow-x:hidden;}
+.sidebar-header { padding:10px 10px 20px; display:flex; align-items:center; gap:12px; white-space:nowrap; }
+.sidebar-logo-icon { width:28px; height:28px; background:#2563eb; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+.sidebar-logo-text { font-weight:700; font-size:15px; opacity:1; transition:opacity 0.2s; }
+
+/* COLLAPSED STATE */
+.sidebar.collapsed { width:64px; }
+.sidebar.collapsed .nav-text { opacity:0; display:none; }
+.sidebar.collapsed .nav-section { opacity:0; height:0; padding:0; overflow:hidden; margin:8px 0;}
+.sidebar.collapsed .sidebar-logo-text { opacity:0; display:none; }
+.sidebar.collapsed .nav-item { justify-content:center; padding:10px 0; }
+.sidebar.collapsed .nav-icon { width:auto; font-size:18px; }
+.sidebar.collapsed .sidebar-header { justify-content:center; padding:10px 0 20px; }
+
+
+/* MAIN CONTAINER */
+.main-container { flex:1; background:#09090b; border-radius:12px; border:1px solid #27272a; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.8); transition: flex 0.3s; }
+.topbar { padding:16px 24px; border-bottom:1px solid #18181b; display:flex; align-items:center; justify-content:space-between; }
+.toggle-btn { background:transparent; border:1px solid #27272a; color:#a1a1aa; border-radius:6px; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:0.2s; margin-right:12px;}
+.toggle-btn:hover { background:#18181b; color:#fafafa; }
+.content { flex:1; padding:24px; overflow:auto; }
+
+/* CONTENT MOCKUP */
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stat-card { background:#18181b; border:1px solid #27272a; border-radius:8px; padding:16px; }
+.stat-label { font-size:10px; color:#71717a; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+.stat-value { font-size:24px; font-weight:800; }
+.card { background:#18181b; border:1px solid #27272a; border-radius:8px; padding:16px; margin-bottom:14px;}
+.card-title { font-size:13px; font-weight:700; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:8px; }
+.mini-table { width:100%; font-size:12px; border-collapse:collapse; }
+.mini-table th { text-align:left; color:#71717a; font-weight:600; padding:6px 0; border-bottom:1px solid #27272a; font-size:10px; text-transform:uppercase; }
+.mini-table td { padding:8px 0; color:#d4d4d8; border-bottom:1px solid rgba(255,255,255,0.03); }
+
+</style>
+</head>
+<body>
+
+<h1>Interacción: Framed Workspace Colapsable</h1>
+<p class="sub">Haz clic en el botón de hamburguesa en la barra superior para ver la animación táctica.</p>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo-icon">H</div>
+      <span class="sidebar-logo-text">HostalApp</span>
+    </div>
+    
+    <div style="flex:1; padding:0 8px; overflow-x:hidden; overflow-y:auto;">
+      <a class="nav-item active">
+        <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+      </a>
+      
+      <div class="nav-section">Recepción</div>
+      <a class="nav-item"><span class="nav-icon">🛏️</span><span class="nav-text">Habitaciones</span></a>
+      <a class="nav-item"><span class="nav-icon">👤</span><span class="nav-text">Estadías</span></a>
+      <a class="nav-item"><span class="nav-icon">📅</span><span class="nav-text">Reservas</span></a>
+      
+      <div class="nav-section">Finanzas</div>
+      <a class="nav-item"><span class="nav-icon">💰</span><span class="nav-text">Caja Diaria</span></a>
+      <a class="nav-item"><span class="nav-icon">📄</span><span class="nav-text">Comprobantes</span></a>
+      
+      <div class="nav-section">Sistema</div>
+      <a class="nav-item"><span class="nav-icon">⚙️</span><span class="nav-text">Ajustes</span></a>
+    </div>
+  </aside>
+
+  <div class="main-container">
+    <div class="topbar">
+      <div style="display:flex; align-items:center;">
+        <button class="toggle-btn" id="toggle-btn" title="Colapsar menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <h2 style="font-size:16px;">Panel Principal</h2>
+      </div>
+      <button style="background:#2563eb;color:white;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:12px;">+ Nuevo Ingreso</button>
+    </div>
+    <div class="content">
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value">75%</div></div>
+        <div class="stat-card"><div class="stat-label">Ingresos</div><div class="stat-value" style="color:#60a5fa;">S/ 2,450</div></div>
+        <div class="stat-card"><div class="stat-label">Check-ins</div><div class="stat-value">3</div></div>
+        <div class="stat-card"><div class="stat-label">Reservas</div><div class="stat-value" style="color:#fbbf24;">5</div></div>
+      </div>
+      
+      <div class="card"><div class="card-title">Check-outs de Hoy</div>
+        <table class="mini-table"><tr><th>Hab.</th><th>Cliente</th><th>Estado</th></tr>
+          <tr><td style="color:white;font-weight:500;">204</td><td>Juan Pérez</td><td style="color:#ef4444;font-weight:600;">Vencido</td></tr>
+          <tr><td style="color:white;font-weight:500;">301</td><td>María López</td><td style="color:#f59e0b;font-weight:600;">Sale en 2 horas</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('toggle-btn');
+  
+  toggleBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('collapsed');
+  });
+</script>
+
+</body>
+</html>

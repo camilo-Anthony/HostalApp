@@ -28,8 +28,7 @@ class DecolectaService
         }
 
         try {
-            $response = Http::withoutVerifying()
-                ->withToken($this->token)
+            $response = Http::withToken($this->token)
                 ->get("{$this->baseUrl}/reniec/dni", [
                     'numero' => $dni
                 ]);
@@ -68,8 +67,7 @@ class DecolectaService
         }
 
         try {
-            $response = Http::withoutVerifying()
-                ->withToken($this->token)
+            $response = Http::withToken($this->token)
                 ->get("{$this->baseUrl}/sunat/ruc", [
                     'numero' => $ruc
                 ]);

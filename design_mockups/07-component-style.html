@@ -1,0 +1,117 @@
+<h2>Estilo de Componentes — HostalApp</h2>
+<p class="subtitle">¿Qué estilo visual para cards, botones y bordes?</p>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+.demo-card { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; margin-top: 14px; }
+.demo-stat { display: flex; gap: 12px; margin-bottom: 14px; }
+.demo-stat > div { flex: 1; padding: 12px; text-align: center; }
+.demo-stat .num { font-size: 22px; font-weight: 700; color: #2563eb; }
+.demo-stat .lab { font-size: 11px; color: #71717a; margin-top: 2px; }
+.demo-btn { display: inline-block; background: #2563eb; color: white; padding: 8px 18px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; border: none; }
+.demo-btn-sec { display: inline-block; background: transparent; color: #a1a1aa; padding: 8px 18px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer; }
+.demo-table { width: 100%; font-size: 12px; border-collapse: collapse; margin-top: 10px; }
+.demo-table th { text-align: left; color: #71717a; font-weight: 500; padding: 6px 8px; }
+.demo-table td { padding: 6px 8px; color: #d4d4d8; }
+.demo-badge { display: inline-block; padding: 2px 8px; font-size: 10px; font-weight: 600; }
+</style>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Sharp & Minimal</h3>
+      <p>Bordes rectos (radius: 4px), sin sombras, separación por bordes finos. Estilo Linear/Vercel. Ultra clean.</p>
+      <div class="demo-card" style="background:#09090b; border-radius:4px; border:1px solid #27272a;">
+        <div style="font-size:15px; font-weight:700; color:#fafafa; margin-bottom:4px;">Caja Diaria</div>
+        <div style="font-size:11px; color:#71717a; margin-bottom:12px;">Abierta hace 4 horas por Admin</div>
+        <div class="demo-stat">
+          <div style="background:#18181b; border-radius:4px; border:1px solid #27272a;">
+            <div class="num">S/ 350</div><div class="lab">Inicial</div>
+          </div>
+          <div style="background:#18181b; border-radius:4px; border:1px solid #27272a;">
+            <div class="num" style="color:#22c55e;">S/ 1,200</div><div class="lab">Ingresos</div>
+          </div>
+          <div style="background:#18181b; border-radius:4px; border:1px solid #27272a;">
+            <div class="num" style="color:#ef4444;">S/ 180</div><div class="lab">Egresos</div>
+          </div>
+        </div>
+        <span class="demo-btn" style="border-radius:4px;">Cerrar Caja</span>
+        <span class="demo-btn-sec">Historial</span>
+        <table class="demo-table" style="margin-top:12px; border-top:1px solid #27272a;">
+          <tr><th>Hora</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr>
+          <tr style="border-bottom:1px solid #1e1e21;"><td style="color:#71717a;">14:30</td><td>Hab. 204 — Pago</td><td style="color:#22c55e;">+S/ 120</td><td><span class="demo-badge" style="background:rgba(34,197,94,0.12); color:#4ade80; border-radius:3px;">PAGADO</span></td></tr>
+          <tr><td style="color:#71717a;">13:15</td><td>Compra limpieza</td><td style="color:#ef4444;">-S/ 45</td><td><span class="demo-badge" style="background:rgba(239,68,68,0.12); color:#f87171; border-radius:3px;">EGRESO</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Rounded & Soft</h3>
+      <p>Bordes redondeados (radius: 12px), sombras sutiles, más espaciado. Estilo Apple/Notion. Friendly y premium.</p>
+      <div class="demo-card" style="background:#18181b; border-radius:12px; box-shadow: 0 4px 24px rgba(0,0,0,0.3);">
+        <div style="font-size:15px; font-weight:700; color:#fafafa; margin-bottom:4px;">Caja Diaria</div>
+        <div style="font-size:11px; color:#71717a; margin-bottom:12px;">Abierta hace 4 horas por Admin</div>
+        <div class="demo-stat">
+          <div style="background:#27272a; border-radius:10px;">
+            <div class="num">S/ 350</div><div class="lab">Inicial</div>
+          </div>
+          <div style="background:#27272a; border-radius:10px;">
+            <div class="num" style="color:#22c55e;">S/ 1,200</div><div class="lab">Ingresos</div>
+          </div>
+          <div style="background:#27272a; border-radius:10px;">
+            <div class="num" style="color:#ef4444;">S/ 180</div><div class="lab">Egresos</div>
+          </div>
+        </div>
+        <span class="demo-btn" style="border-radius:10px;">Cerrar Caja</span>
+        <span class="demo-btn-sec">Historial</span>
+        <table class="demo-table" style="margin-top:12px;">
+          <tr><th>Hora</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr>
+          <tr style="border-bottom:1px solid #27272a;"><td style="color:#71717a;">14:30</td><td>Hab. 204 — Pago</td><td style="color:#22c55e;">+S/ 120</td><td><span class="demo-badge" style="background:rgba(34,197,94,0.12); color:#4ade80; border-radius:20px;">PAGADO</span></td></tr>
+          <tr><td style="color:#71717a;">13:15</td><td>Compra limpieza</td><td style="color:#ef4444;">-S/ 45</td><td><span class="demo-badge" style="background:rgba(239,68,68,0.12); color:#f87171; border-radius:20px;">EGRESO</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Balanced — Semi-rounded</h3>
+      <p>Punto medio (radius: 8px), bordes + sombra sutil, badges pill. Lo mejor de ambos mundos. Profesional pero no frío.</p>
+      <div class="demo-card" style="background:#18181b; border-radius:8px; border:1px solid #27272a; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+        <div style="font-size:15px; font-weight:700; color:#fafafa; margin-bottom:4px;">Caja Diaria</div>
+        <div style="font-size:11px; color:#71717a; margin-bottom:12px;">Abierta hace 4 horas por Admin</div>
+        <div class="demo-stat">
+          <div style="background:#09090b; border-radius:8px; border:1px solid #27272a;">
+            <div class="num">S/ 350</div><div class="lab">Inicial</div>
+          </div>
+          <div style="background:#09090b; border-radius:8px; border:1px solid #27272a;">
+            <div class="num" style="color:#22c55e;">S/ 1,200</div><div class="lab">Ingresos</div>
+          </div>
+          <div style="background:#09090b; border-radius:8px; border:1px solid #27272a;">
+            <div class="num" style="color:#ef4444;">S/ 180</div><div class="lab">Egresos</div>
+          </div>
+        </div>
+        <span class="demo-btn" style="border-radius:8px;">Cerrar Caja</span>
+        <span class="demo-btn-sec">Historial</span>
+        <table class="demo-table" style="margin-top:12px; border-top:1px solid #27272a;">
+          <tr><th>Hora</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr>
+          <tr style="border-bottom:1px solid #222225;"><td style="color:#71717a;">14:30</td><td>Hab. 204 — Pago</td><td style="color:#22c55e;">+S/ 120</td><td><span class="demo-badge" style="background:rgba(34,197,94,0.12); color:#4ade80; border-radius:6px;">PAGADO</span></td></tr>
+          <tr><td style="color:#71717a;">13:15</td><td>Compra limpieza</td><td style="color:#ef4444;">-S/ 45</td><td><span class="demo-badge" style="background:rgba(239,68,68,0.12); color:#f87171; border-radius:6px;">EGRESO</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:20px; padding:14px; background:rgba(99,102,241,0.08); border-radius:8px;">
+  <p style="margin:0; font-size:13px; color:#94a3b8;">
+    💡 <strong>Mi recomendación:</strong> <strong>C (Balanced)</strong> — Combina la seriedad de A con la suavidad de B. Los 8px de radius son el estándar actual en apps SaaS modernas.
+  </p>
+</div>

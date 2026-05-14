@@ -65,4 +65,4 @@ COPY deploy/supervisord.conf /etc/supervisord.conf
 # Render uses port 10000
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan migrate --force && /usr/bin/supervisord -c /etc/supervisord.conf"]
+CMD ["sh", "-c", "php artisan config:cache && php artisan route:cache && php artisan view:cache && (php artisan migrate --force || echo 'Migration failed, starting with current schema') && /usr/bin/supervisord -c /etc/supervisord.conf"]

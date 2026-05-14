@@ -52,28 +52,14 @@
 
     {{-- Resumen Financiero --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
-            <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Base Fija</p>
-            <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($cashRegister->opening_amount, 2) }}</p>
-        </x-card>
+        <x-stat-card label="Base Fija" value="S/ {{ number_format($cashRegister->opening_amount, 2) }}" />
         
-        <x-card class="border-hostal-primary text-center flex flex-col items-center justify-center py-5 bg-hostal-primary-soft shadow-lg">
-            <p class="text-xs font-semibold text-hostal-primary uppercase tracking-wider mb-2">Monto Sistémico</p>
-            <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($cashRegister->expected_amount, 2) }}</p>
-        </x-card>
+        <x-stat-card label="Monto Sistémico" value="S/ {{ number_format($cashRegister->expected_amount, 2) }}" />
         
-        <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
-            <p class="text-xs font-semibold text-hostal-text uppercase tracking-wider mb-2">Físico Registrado</p>
-            <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($cashRegister->actual_amount, 2) }}</p>
-        </x-card>
+        <x-stat-card label="Físico Registrado" value="S/ {{ number_format($cashRegister->actual_amount, 2) }}" />
         
         @php $diff = (float)$cashRegister->difference; @endphp
-        <x-card class="{{ $diff >= 0 ? 'border-hostal-success' : 'border-hostal-danger' }} text-center flex flex-col items-center justify-center py-5">
-            <p class="text-xs font-semibold {{ $diff >= 0 ? 'text-hostal-success' : 'text-hostal-danger' }} uppercase tracking-wider mb-2">Descuadre / Diferencia</p>
-            <p class="text-2xl font-black {{ $diff >= 0 ? 'text-hostal-success' : 'text-hostal-danger' }}">
-                {{ $diff > 0 ? '+' : '' }}S/ {{ number_format($diff, 2) }}
-            </p>
-        </x-card>
+        <x-stat-card label="Diferencia" value="{{ $diff > 0 ? '+' : '' }}S/ {{ number_format($diff, 2) }}" />
     </div>
 
     {{-- Movimientos Detallados --}}
@@ -105,15 +91,15 @@
                         <tr class="hover:bg-hostal-elevated transition-colors">
                             <td class="px-4 py-3 text-hostal-muted">{{ $payment->created_at->format('H:i') }}</td>
                             <td class="px-4 py-3 text-hostal-text truncate max-w-[200px]">
-                                @if($payment->payable_type === 'App\\Models\\Stay')
+                                @if($payment->movable_type === 'App\\Models\\Stay')
                                     <span class="text-2xs bg-hostal-info-soft text-hostal-info px-1 py-0.5 rounded font-bold mr-1">EST</span>
-                                    {{ $payment->payable?->guest_name ?? 'N/A' }}
-                                @elseif($payment->payable_type === 'App\\Models\\Reservation')
-                                    <span class="text-2xs bg-hostal-primary-soft text-hostal-primary px-1 py-0.5 rounded font-bold mr-1">RES</span>
-                                    {{ $payment->payable?->client_name ?? 'N/A' }}
+                                    {{ $payment->movable?->guest_name ?? 'N/A' }}
+                                @elseif($payment->movable_type === 'App\\Models\\Reservation')
+                                    <span class="text-2xs bg-hostal-primary/10 text-hostal-primary px-1 py-0.5 rounded font-bold mr-1">RES</span>
+                                    {{ $payment->movable?->client_name ?? 'N/A' }}
                                 @else
-                                    <span class="text-2xs bg-hostal-success-soft text-hostal-success px-1 py-0.5 rounded font-bold mr-1">VTA</span>
-                                    Venta #{{ $payment->payable_id }}
+                                    <span class="text-2xs bg-hostal-success/10 text-hostal-success px-1 py-0.5 rounded font-bold mr-1">VTA</span>
+                                    Venta #{{ $payment->movable_id }}
                                 @endif
                                 <div class="text-2xs text-hostal-muted mt-0.5 capitalize">{{ str_replace('_', ' ', $payment->method) }}</div>
                             </td>

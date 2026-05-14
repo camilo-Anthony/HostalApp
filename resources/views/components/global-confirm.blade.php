@@ -22,7 +22,7 @@
             </div>
             <div class="mt-1">
                 <h3 class="text-lg font-bold text-hostal-text mb-2 leading-none" x-text="$store.confirmModal.title"></h3>
-                <p class="text-sm text-hostal-muted leading-relaxed" x-text="$store.confirmModal.message"></p>
+                <p class="text-sm text-hostal-muted leading-relaxed whitespace-pre-line" x-text="$store.confirmModal.message"></p>
             </div>
         </div>
         
@@ -33,7 +33,7 @@
                 Cancelar
             </button>
             <button type="button" 
-                    class="px-5 py-2.5 bg-hostal-primary text-white font-bold rounded-xl text-sm hover:bg-hostal-primary/90 transition-all shadow-lg shadow-hostal-primary/20 active:scale-95" 
+                    class="px-5 py-2.5 bg-hostal-primary text-hostal-on-primary font-bold rounded-xl text-sm hover:bg-hostal-primary/90 transition-all shadow-lg shadow-hostal-primary/20 active:scale-95" 
                     @click="$store.confirmModal.confirm()">
                 Continuar
             </button>

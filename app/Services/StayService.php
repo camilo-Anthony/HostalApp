@@ -8,7 +8,6 @@ use App\Models\StayExtension;
 use App\Models\StayGroup;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use App\Exceptions\BusinessException;
 
 class StayService
@@ -26,7 +25,7 @@ class StayService
     {
         return DB::transaction(function () use ($guestData, $roomsData, $paymentData) {
             $group = StayGroup::create([
-                'code' => 'STAY-' . strtoupper(Str::random(6)),
+                'code' => StayGroup::generateCode(),
                 'observations' => $guestData['observations'] ?? null,
             ]);
 
@@ -167,7 +166,7 @@ class StayService
             // 4. Limpiar alertas de salida vencida
             $stay->alerts()->where('title', 'Salida Vencida')->update(['status' => 'attended']);
 
-            // 4. Registrar pago adicional si se proporciona
+            // 5. Registrar pago adicional si se proporciona
             if (!empty($paymentData['amount']) && $paymentData['amount'] > 0) {
                 $this->cashService->registerIncome(
                     $stay,
@@ -198,11 +197,28 @@ class StayService
                 throw new BusinessException('Esta estadía ya fue finalizada o no es válida.');
             }
 
-            // 1. Manejo de Alertas Financieras (Saldos Pendientes de Liquidar)
+            // 1. Determinar fecha real de salida
+            // Si la hora actual superó la hora estimada de salida, asumimos que el huésped se retiró a tiempo
+            // y el recepcionista olvidó registrarlo en el sistema. 
+            // Si realmente se quedó más tiempo, el recepcionista debió usar "Extender" antes de hacer Check-out.
+            $isOverdue = now()->greaterThan($lockedStay->estimated_checkout_at);
+            $actualCheckout = $isOverdue ? $lockedStay->estimated_checkout_at : now();
+
+            // 2. Actualizar estadía (ANTES de calcular balance para usar actual_checkout_at)
+            $lockedStay->update([
+                'actual_checkout_at' => $actualCheckout,
+                'status' => 'finished',
+            ]);
+
+            // Refrescar para que balance() use actual_checkout_at en totalNights()
+            $lockedStay->refresh();
+            $lockedStay->load('cashMovements', 'sales');
+
+            // 3. Generar alerta si hay saldo pendiente (ahora con noches reales)
             $balance = $lockedStay->balance();
             if (round($balance, 2) !== 0.00) {
                 $type = $balance > 0 ? 'Deuda' : 'Devolución';
-                $severity = $balance > 0 ? 'warning' : 'critical'; // Reembolso es crítico para caja física
+                $severity = $balance > 0 ? 'warning' : 'critical';
                 $absBalance = number_format(abs($balance), 2);
     
                 \App\Models\Alert::create([
@@ -216,16 +232,10 @@ class StayService
                 ]);
             }
 
-            // 2. Actualizar estadía
-            $lockedStay->update([
-                'actual_checkout_at' => now(),
-                'status' => 'finished',
-            ]);
-
-            // 2. Habitación → cleaning
+            // 4. Habitación → cleaning
             $lockedStay->room->update(['status' => 'cleaning']);
 
-            // 3. Auditoría
+            // 5. Auditoría
             $this->audit->log('check_out', 'stays', $lockedStay, null, [
                 'room' => $lockedStay->room_number_snapshot,
                 'guest' => $lockedStay->guest_name,

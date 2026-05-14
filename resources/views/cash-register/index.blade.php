@@ -25,42 +25,28 @@
     
     {{-- Resumen de Saldos --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-6">
-            <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Fondo Apertura</p>
-            <p class="text-2xl font-bold text-hostal-text">S/ {{ number_format($activeCash->opening_amount, 2) }}</p>
-        </x-card>
+        <x-stat-card label="Fondo Apertura" value="S/ {{ number_format($activeCash->opening_amount, 2) }}" />
         
-        <x-card class="border-hostal-success text-center flex flex-col items-center justify-center py-6">
-            <p class="text-xs font-semibold text-hostal-success uppercase tracking-wider mb-2">Ingresos (+)</p>
-            <p class="text-2xl font-bold text-hostal-success">S/ {{ number_format($activeCash->totalIncome(), 2) }}</p>
-        </x-card>
+        <x-stat-card label="Ingresos (+)" value="S/ {{ number_format($activeCash->totalIncome(), 2) }}" />
         
-        <x-card class="border-hostal-danger text-center flex flex-col items-center justify-center py-6">
-            <p class="text-xs font-semibold text-hostal-danger uppercase tracking-wider mb-2">Egresos (-)</p>
-            <p class="text-2xl font-bold text-hostal-danger">S/ {{ number_format($activeCash->totalExpenses(), 2) }}</p>
-        </x-card>
+        <x-stat-card label="Egresos (-)" value="S/ {{ number_format($activeCash->totalExpenses(), 2) }}" />
         
-        <x-card class="border-hostal-primary text-center flex flex-col items-center justify-center py-6 bg-hostal-primary-soft shadow-lg relative overflow-hidden">
+        <x-stat-card label="Total en Caja" value="S/ {{ number_format($activeCash->calculateExpected() + $totalSettlementsToRefund, 2) }}">
             @if($totalSettlementsToRefund > 0)
-                <div class="absolute top-0 right-0 bg-hostal-warning text-white text-[10px] font-bold px-2 py-0.5 rounded-bl-lg animate-pulse">
-                    Vueltos Pend: S/ {{ number_format($totalSettlementsToRefund, 2) }}
-                </div>
+                <span class="text-hostal-warning font-semibold animate-pulse flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> Vueltos Pend: S/ {{ number_format($totalSettlementsToRefund, 2) }}</span>
             @endif
-            <p class="text-xs font-semibold text-hostal-primary uppercase tracking-wider mb-2">Total en Caja</p>
-            <p class="text-2xl font-black text-hostal-text">S/ {{ number_format($activeCash->calculateExpected() + $totalSettlementsToRefund, 2) }}</p>
-            <p class="text-[10px] text-hostal-muted mt-1 italic">Incluye S/ {{ number_format($totalSettlementsToRefund, 2) }} de terceros</p>
-        </x-card>
+        </x-stat-card>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {{-- Sidebar: Liquidaciones y Accesos Rápidos --}}
-        <div class="lg:col-span-4 flex flex-col gap-6">
+        <div class="lg:col-span-8 flex flex-col gap-6">
             
             {{-- Liquidaciones Pendientes (Finished with Balance) --}}
             @if($settlementsPending->count() > 0)
-            <x-card noPadding class="border-hostal-warning border-2">
-                <div class="p-4 border-b border-hostal-warning bg-hostal-warning-soft">
+            <x-card noPadding>
+                <div class="p-4 border-b border-hostal-warning bg-hostal-warning/10">
                     <h2 class="text-sm font-bold text-hostal-warning uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="alert-circle" class="w-4 h-4"></i> Liquidaciones Pendientes
                     </h2>
@@ -81,16 +67,11 @@
                     </div>
                     @endforeach
                 </div>
-                <div class="p-3 bg-hostal-bg border-t border-hostal-border">
-                    <p class="text-[10px] text-hostal-muted italic text-center">
-                        Estas cuentas ya no están en "Ocupadas" pero tienen saldos que descuadran tu caja física.
-                    </p>
-                </div>
             </x-card>
             @endif
 
-            {{-- Registrar Egreso General --}}
-            <x-card noPadding class="border-hostal-border">
+            {{-- Ingresos Registrados --}}
+            <x-card noPadding>
                 <div class="p-4 border-b border-hostal-border flex items-center justify-between bg-hostal-surface">
                     <h2 class="text-sm font-bold text-hostal-text uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="arrow-down-circle" class="w-4 h-4 text-hostal-success"></i> Ingresos Registrados
@@ -116,17 +97,17 @@
                                 <td class="px-4 py-3 text-hostal-muted">{{ $payment->created_at->format('H:i') }}</td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
-                                        @if($payment->payable_type === 'App\\Models\\Stay')
-                                            <span class="text-2xs font-bold px-1.5 py-0.5 rounded bg-hostal-primary-soft text-hostal-primary">ESTADÍA</span>
-                                            <span class="text-hostal-text">{{ $payment->payable?->guest_name ?? 'N/A' }}</span>
-                                        @elseif($payment->payable_type === 'App\\Models\\Reservation')
+                                        @if($payment->movable_type === 'App\\Models\\Stay')
+                                            <span class="text-2xs font-bold px-1.5 py-0.5 rounded bg-hostal-primary/10 text-hostal-primary">ESTADÍA</span>
+                                            <span class="text-hostal-text">{{ $payment->movable?->guest_name ?? 'N/A' }}</span>
+                                        @elseif($payment->movable_type === 'App\\Models\\Reservation')
                                             <span class="text-2xs font-bold px-1.5 py-0.5 rounded bg-hostal-info-soft text-hostal-info">RESERVA</span>
-                                            <span class="text-hostal-text">{{ $payment->payable?->client_name ?? 'N/A' }}</span>
-                                        @elseif($payment->payable_type === 'App\\Models\\Sale')
-                                            <span class="text-2xs font-bold px-1.5 py-0.5 rounded bg-hostal-success-soft text-hostal-success">TIENDA</span>
-                                            <span class="text-hostal-text">Venta #{{ $payment->payable_id }}</span>
+                                            <span class="text-hostal-text">{{ $payment->movable?->client_name ?? 'N/A' }}</span>
+                                        @elseif($payment->movable_type === 'App\\Models\\Sale')
+                                            <span class="text-2xs font-bold px-1.5 py-0.5 rounded bg-hostal-success/10 text-hostal-success">TIENDA</span>
+                                            <span class="text-hostal-text">Venta #{{ $payment->movable_id }}</span>
                                         @else
-                                            <span class="text-hostal-muted">{{ class_basename($payment->payable_type) }}</span>
+                                            <span class="text-hostal-muted">{{ class_basename($payment->movable_type) }}</span>
                                         @endif
                                     </div>
                                 </td>
@@ -148,7 +129,7 @@
             </x-card>
 
             {{-- Egresos --}}
-            <x-card noPadding class="border-hostal-border">
+            <x-card noPadding>
                 <div class="p-4 border-b border-hostal-border flex items-center justify-between bg-hostal-surface">
                     <h2 class="text-sm font-bold text-hostal-text uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="arrow-up-circle" class="w-4 h-4 text-hostal-danger"></i> Gastos y Egresos
@@ -169,13 +150,16 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-hostal-border">
+                            @php
+                                $categoryLabels = ['refund' => 'Devolución', 'operational' => 'Operativo', 'supplies' => 'Insumos', 'transport' => 'Transporte', 'other' => 'Otro'];
+                            @endphp
                             @foreach($activeCash->expenses->sortByDesc('created_at') as $expense)
                             <tr class="hover:bg-hostal-elevated transition-colors">
                                 <td class="px-4 py-3 text-hostal-muted">{{ $expense->created_at->format('H:i') }}</td>
-                                <td class="px-4 py-3 text-hostal-text">{{ $expense->description }}</td>
+                                <td class="px-4 py-3 text-hostal-text">{{ $expense->notes ?? $expense->description ?? '—' }}</td>
                                 <td class="px-4 py-3 text-center">
-                                    <span class="text-2xs uppercase font-bold px-1.5 py-0.5 rounded bg-hostal-surface text-hostal-text border border-hostal-border">
-                                        {{ $expense->category }}
+                                    <span class="text-2xs uppercase font-bold px-1.5 py-0.5 rounded {{ $expense->category === 'refund' ? 'bg-hostal-danger/10 text-hostal-danger' : 'bg-hostal-surface text-hostal-text border border-hostal-border' }}">
+                                        {{ $categoryLabels[$expense->category] ?? ucfirst($expense->category) }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 font-bold text-hostal-danger text-right">- S/ {{ number_format($expense->amount, 2) }}</td>
@@ -199,13 +183,10 @@
         <div class="lg:col-span-4 flex flex-col gap-6">
             
             {{-- Tarjeta de Cierre --}}
-            <x-card class="border-hostal-danger bg-hostal-danger-soft">
+            <x-card>
                 <h3 class="text-sm font-bold text-hostal-danger uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <i data-lucide="lock" class="w-4 h-4"></i> Liquidar Saldo y Cerrar Caja
+                    <i data-lucide="lock" class="w-4 h-4"></i> Cerrar Caja
                 </h3>
-                <p class="text-hostal-muted text-xs mb-5 leading-relaxed">
-                    Cuente el dinero físico del cajón. Ingrese el monto que está dejando. El sistema documentará automáticamente cualquier sobrante o faltante.
-                </p>
 
                 <div class="bg-hostal-bg rounded-xl border border-hostal-border p-4 mb-5 flex flex-col gap-2">
                     <div class="flex justify-between text-sm">
@@ -248,7 +229,7 @@
             </x-card>
 
             {{-- Metadata --}}
-            <x-card class="bg-hostal-bg">
+            <x-card>
                 <h3 class="text-xs font-bold text-hostal-muted uppercase tracking-wider mb-3">Información de Sesión</h3>
                 <div class="flex flex-col gap-2 text-sm">
                     <div class="flex justify-between border-b border-hostal-border pb-2">
@@ -272,7 +253,7 @@
 @else
     {{-- === NO HAY CAJA ABIERTA === --}}
     <div class="min-h-[60vh] flex flex-col items-center justify-center p-4">
-        <x-card class="max-w-md w-full border-hostal-border p-8 border-t-4 border-t-hostal-primary text-center">
+        <x-card class="max-w-md w-full p-8 text-center">
             
             <div class="w-20 h-20 mx-auto bg-hostal-surface border-2 border-hostal-border rounded-full flex items-center justify-center mb-6">
                 <i data-lucide="lock" class="w-8 h-8 text-hostal-muted"></i>

@@ -35,7 +35,7 @@
                 <tr class="hover:bg-hostal-elevated transition-colors group">
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-2">
-                            <span class="text-base font-bold text-hostal-text drop-">{{ $res->room_number_snapshot }}</span>
+                            <span class="text-base font-bold text-hostal-text">{{ $res->room_number_snapshot }}</span>
                             @if($res->reservation_group_id)
                                 <x-badge variant="primary" class="!px-1 !py-0 !text-[9px] uppercase tracking-tighter">GRUPAL</x-badge>
                             @endif
@@ -46,7 +46,7 @@
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap {{ $res->check_in_date->isToday() ? 'text-hostal-success font-bold' : 'text-hostal-muted' }}">
                         {{ $res->check_in_date->format('d/m/Y') }}
-                        @if($res->check_in_date->isToday()) <span class="text-2xs uppercase bg-hostal-success-soft text-hostal-success px-1 py-0.5 rounded ml-1">Hoy</span> @endif
+                        @if($res->check_in_date->isToday()) <span class="text-2xs uppercase bg-hostal-success/10 text-hostal-success px-1 py-0.5 rounded ml-1">Hoy</span> @endif
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-hostal-muted">
                         {{ $res->check_out_date->format('d/m/Y') }}
@@ -84,13 +84,9 @@
                     <td class="px-5 py-3 whitespace-nowrap text-right">
                         <div class="flex items-center justify-end gap-1">
                             @if($res->reservation_group_id)
-                                <a href="{{ route('reservations.group-show', $res->reservation_group_id) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-primary-soft border border-hostal-primary/30 text-hostal-primary hover:text-white hover:bg-hostal-primary transition-colors" title="Ver Grupo">
-                                    <i data-lucide="users" class="w-4 h-4"></i>
-                                </a>
+                                <x-button href="{{ route('reservations.group-show', $res->reservation_group_id) }}" variant="primary" size="icon" icon="users" title="Ver Grupo" class="bg-hostal-primary/10 border-hostal-primary/30 text-hostal-primary hover:text-hostal-on-primary" />
                             @endif
-                            <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors" title="Ver Detalle">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                            </a>
+                            <x-button href="{{ route('reservations.show', $res) }}" variant="secondary" size="icon" icon="eye" title="Ver Detalle" />
                         </div>
                     </td>
                 </tr>

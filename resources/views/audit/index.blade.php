@@ -57,18 +57,18 @@
                     <td class="px-5 py-3 text-hostal-text font-medium">{{ $log->user?->name ?? 'Sistema' }}</td>
                     @php
                         $actionMap = [
-                            'created' => ['Creó Registro', 'bg-hostal-primary-soft text-hostal-primary'],
+                            'created' => ['Creó Registro', 'bg-hostal-primary/10 text-hostal-primary'],
                             'updated' => ['Actualizó', 'bg-hostal-info-soft text-hostal-info'],
                             'toggled_active' => ['Cambió Estado', 'bg-hostal-surface text-hostal-text border border-hostal-border'],
-                            'receipt_issued' => ['Emitió CPE', 'bg-hostal-primary-soft text-hostal-primary'],
-                            'receipt_annulled' => ['Anuló CPE', 'bg-hostal-danger-soft text-hostal-danger'],
-                            'payment_registered' => ['Registró Pago', 'bg-hostal-success-soft text-hostal-success'],
-                            'sale_created' => ['Registró Venta', 'bg-hostal-primary-soft text-hostal-primary'],
-                            'check_in' => ['Entrada', 'bg-hostal-success-soft text-hostal-success'],
-                            'check_out' => ['Salida', 'bg-hostal-danger-soft text-hostal-danger'],
+                            'receipt_issued' => ['Emitió CPE', 'bg-hostal-primary/10 text-hostal-primary'],
+                            'receipt_annulled' => ['Anuló CPE', 'bg-hostal-danger/10 text-hostal-danger'],
+                            'payment_registered' => ['Registró Pago', 'bg-hostal-success/10 text-hostal-success'],
+                            'sale_created' => ['Registró Venta', 'bg-hostal-primary/10 text-hostal-primary'],
+                            'check_in' => ['Entrada', 'bg-hostal-success/10 text-hostal-success'],
+                            'check_out' => ['Salida', 'bg-hostal-danger/10 text-hostal-danger'],
                             'extend_stay' => ['Extendió Estadía', 'bg-hostal-info-soft text-hostal-info'],
-                            'cash_opened' => ['Abrió Caja', 'bg-hostal-success-soft text-hostal-success'],
-                            'cash_closed' => ['Cerró Caja', 'bg-hostal-danger-soft text-hostal-danger'],
+                            'cash_opened' => ['Abrió Caja', 'bg-hostal-success/10 text-hostal-success'],
+                            'cash_closed' => ['Cerró Caja', 'bg-hostal-danger/10 text-hostal-danger'],
                         ];
                         $act = strtolower($log->action);
                         $label = $actionMap[$act][0] ?? strtoupper($act);

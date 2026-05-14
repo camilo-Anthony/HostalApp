@@ -36,7 +36,7 @@
             }
         @endphp
         <form action="{{ route('stays.checkout', $stay) }}" method="POST" x-data
-              @submit.prevent="$store.confirmModal.show('{{ str_replace("'", "\'", $msg) }}', '{{ __('alerts.checkout.title') }}', () => $el.submit())">
+              @submit.prevent="$store.confirmModal.show('{{ str_replace(["'", "\n", "\r"], ["\'", "\\n", ""], $msg) }}', '{{ __('alerts.checkout.title') }}', () => $el.submit())">
             @csrf
             <x-button type="submit" variant="{{ $balRounded != 0 ? 'warning' : 'danger' }}" icon="log-out">
                 Liquidar & Salida
@@ -71,15 +71,15 @@
         @endif
 
         {{-- Stay Card --}}
-        <x-card noPadding class="border-hostal-primary shadow-lg">
+        <x-card noPadding>
             <div class="p-6 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-primary border border-hostal-primary rounded-xl flex items-center justify-center">
-                        <i data-lucide="bed-double" class="w-6 h-6 text-hostal-text"></i>
+                        <i data-lucide="bed-double" class="w-6 h-6 text-hostal-on-primary"></i>
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-hostal-text">Habitación {{ $stay->room_number_snapshot }}</h2>
-                        <p class="text-sm font-semibold text-hostal-muted mt-0.5">Gestión de Alojamiento y Consumos</p>
+                        <p class="text-sm font-semibold text-hostal-muted mt-0.5">{{ $stay->room->type ?? 'Habitación' }}</p>
                     </div>
                 </div>
                 
@@ -209,7 +209,7 @@
                                     <td class="px-4 py-3 capitalize text-hostal-text">{{ str_replace('_', ' ', $mov->method) }}</td>
                                     <td class="px-4 py-3 text-hostal-muted">
                                         @if($isRefund)
-                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-hostal-danger-soft text-hostal-danger mr-1">DEVOLUCIÓN</span>
+                                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-hostal-danger/10 text-hostal-danger mr-1">DEVOLUCIÓN</span>
                                         @endif
                                         {{ $mov->notes ?: ($mov->reference ?: '—') }}
                                     </td>
@@ -258,8 +258,7 @@
     <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-6">
         
         {{-- Resumen de Cuenta (Financial Summary) --}}
-        <x-card noPadding class="border-hostal-primary relative overflow-hidden shadow-lg">
-            <div class="absolute inset-x-0 top-0 h-1 bg-hostal-primary"></div>
+        <x-card noPadding>
             <div class="p-5 border-b border-hostal-border bg-hostal-surface">
                 <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2">
                     <i data-lucide="receipt" class="w-4 h-4 text-hostal-primary"></i> Liquidación de la Cuenta
@@ -282,7 +281,7 @@
                     <span class="text-lg font-black text-hostal-text">S/ {{ number_format($stay->totalAmount() + $stay->totalConsumptions(), 2) }}</span>
                 </div>
                 <div class="flex justify-between items-center">
-                    <span class="text-hostal-success text-sm font-semibold">Pagos Adelantados</span>
+                    <span class="text-hostal-success text-sm font-semibold">Total Pagado</span>
                     <span class="font-bold text-hostal-success">- S/ {{ number_format($stay->totalPaid(), 2) }}</span>
                 </div>
                 
@@ -299,23 +298,46 @@
         </x-card>
 
         @php 
+            // Now we allow payments if the stay is active OR if it's finished but has a balance.
             $canPay = $stay->isActive() || ($stay->status === 'finished' && round($balance, 2) !== 0.00);
         @endphp
 
-        @if($canPay && $balance !== 0.0)
+        @if($canPay)
             {{-- Registrar Pago o Devolución --}}
-            <x-card title="{{ $balance < 0 ? 'Devolver Excedente al Cliente' : 'Añadir Pago a Cuenta' }}">
+            @php
+                if ($balance < 0) {
+                    $cardTitle = 'Devolver Excedente al Cliente';
+                    $btnText = 'REGISTRAR DEVOLUCIÓN';
+                    $btnVariant = 'primary';
+                    $btnIcon = 'undo-2';
+                    $focusColor = 'focus:ring-hostal-primary/50 focus:border-hostal-primary';
+                } elseif ($balance > 0) {
+                    $cardTitle = 'Añadir Pago a Cuenta';
+                    $btnText = 'ABONAR PAGO';
+                    $btnVariant = 'success';
+                    $btnIcon = 'wallet';
+                    $focusColor = 'focus:ring-hostal-success/50 focus:border-hostal-success';
+                } else {
+                    $cardTitle = 'Registrar Vuelto Pendiente (Saldo a Favor)';
+                    $btnText = 'GUARDAR COMO SALDO A FAVOR';
+                    $btnVariant = 'warning';
+                    $btnIcon = 'alert-triangle';
+                    $focusColor = 'focus:ring-hostal-warning/50 focus:border-hostal-warning';
+                }
+            @endphp
+
+            <x-card title="{{ $cardTitle }}">
                 <form action="{{ route('stays.payment', $stay) }}" method="POST" class="space-y-4">
                     @csrf
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Monto (S/)</label>
-                            <input type="number" name="amount" step="0.01" min="0.01" required value="{{ abs($balance) }}"
-                                   class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text {{ $balance < 0 ? 'focus:ring-blue-500/50 focus:border-blue-500' : 'focus:ring-hostal-success/50 focus:border-hostal-success' }} focus:ring-2 transition-all">
+                            <input type="number" name="amount" step="0.01" min="0.01" required value="{{ abs($balance) > 0 ? abs($balance) : '' }}" placeholder="0.00"
+                                   class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text {{ $focusColor }} focus:ring-2 transition-all">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Método</label>
-                            <select name="method" required class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text appearance-none focus:ring-2 transition-all {{ $balance < 0 ? 'focus:ring-blue-500/50' : 'focus:ring-hostal-success/50' }} items-center">
+                            <select name="method" required class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text appearance-none focus:ring-2 transition-all {{ $focusColor }} items-center">
                                 <option value="" selected disabled>— Seleccionar —</option>
                                 <option value="cash">Efectivo</option>
                                 <option value="transfer">Yape / Transferencia</option>
@@ -324,12 +346,14 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">{{ $balance < 0 ? 'Notas de Devolución' : 'Referencia (Opcional)' }}</label>
-                        <input type="text" name="notes" placeholder="{{ $balance < 0 ? 'Ej: Se retiró 1 día antes...' : 'N° OP o Celular Yape' }}"
+                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">
+                            {{ $balance < 0 ? 'Notas de Devolución (Opcional)' : ($balance == 0 ? 'Motivo del Vuelto Pendiente' : 'Referencia (Opcional)') }}
+                        </label>
+                        <input type="text" name="notes" placeholder="{{ $balance < 0 ? 'Ej: Se retiró 1 día antes...' : ($balance == 0 ? 'Ej: Billete de 100, debo 40' : 'N° OP o Celular Yape') }}" {{ $balance == 0 ? 'required' : '' }}
                                class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-hostal-text text-sm">
                     </div>
-                    <x-button type="submit" variant="{{ $balance < 0 ? 'primary' : 'success' }}" class="w-full" icon="{{ $balance < 0 ? 'undo-2' : 'wallet' }}">
-                        {{ $balance < 0 ? 'REGISTRAR DEVOLUCIÓN' : 'ABONAR PAGO' }}
+                    <x-button type="submit" variant="{{ $btnVariant }}" class="w-full" icon="{{ $btnIcon }}">
+                        {{ $btnText }}
                     </x-button>
                 </form>
             </x-card>
@@ -360,32 +384,42 @@
                             this.currentValue = `${y}-${m}-${day}T${h}:${min}`;
                         }
                     }">
-                        <form action="{{ route('stays.extend', $stay) }}" method="POST" class="space-y-4 bg-hostal-surface p-4 rounded-xl border border-hostal-border">
-                            @csrf
-                            <div>
-                                <div class="flex justify-between items-end mb-1.5">
-                                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider">Nueva Fecha Salida</label>
-                                    <div class="flex gap-1.5">
-                                        <button type="button" @click="addDays(1)" class="px-2 py-0.5 bg-hostal-bg border border-hostal-border text-hostal-muted rounded-md hover:text-hostal-text hover:bg-hostal-elevated transition-colors text-xs font-medium flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> 1 Día</button>
+                        <form action="{{ route('stays.extend', $stay) }}" method="POST">
+                            <x-card padding="p-4" class="space-y-4">
+                                @csrf
+                                <div>
+                                    <div class="flex justify-between items-end mb-1.5">
+                                        <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider">Nueva Fecha Salida</label>
+                                        <div class="flex gap-1.5">
+                                            <x-button type="button" @click="addDays(1)" variant="secondary" size="sm" icon="plus">1 Día</x-button>
+                                        </div>
                                     </div>
-                                </div>
                                 <input type="datetime-local" name="new_checkout_at" required x-model="currentValue"
                                     min="{{ $stay->estimated_checkout_at->format('Y-m-d\TH:i') }}" 
                                     class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
+                            <div class="grid grid-cols-3 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Pago Ext. (S/)</label>
                                     <input type="number" name="payment_amount" step="0.01" min="0" placeholder="0.00" class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Método</label>
+                                    <select name="payment_method" class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text appearance-none">
+                                        <option value="cash">Efectivo</option>
+                                        <option value="transfer">Yape / Trans.</option>
+                                        <option value="card">Tarjeta</option>
+                                    </select>
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Motivo</label>
                                     <input type="text" name="reason" placeholder="Opcional" class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2 text-sm text-hostal-text">
                                 </div>
                             </div>
-                            <x-button type="submit" variant="secondary" class="w-full mt-2" icon="check">
-                                Confirmar Modificación
-                            </x-button>
+                                <x-button type="submit" variant="secondary" class="w-full mt-2" icon="check">
+                                    Confirmar Modificación
+                                </x-button>
+                            </x-card>
                         </form>
                     </div>
                 </div>
@@ -397,7 +431,7 @@
             @if($stay->receipts->where('status', 'issued')->count() > 0)
                 <div class="space-y-3 mb-4">
                     @foreach($stay->receipts->where('status', 'issued') as $receipt)
-                        <div class="flex flex-col p-3 rounded-lg border {{ $receipt->sunat_estado === 'rechazado' ? 'bg-hostal-danger-soft border-hostal-danger' : 'bg-hostal-bg border-hostal-border' }}">
+                        <div class="flex flex-col p-3 rounded-lg border {{ $receipt->sunat_estado === 'rechazado' ? 'bg-hostal-danger/10 border-hostal-danger' : 'bg-hostal-bg border-hostal-border' }}">
                             <div class="flex justify-between items-start mb-2">
                                 <div>
                                     <span class="block font-bold text-hostal-text">{{ $receipt->formatNumber() }}</span>
@@ -429,7 +463,7 @@
                                         @php
                                             $annulMsg = $receipt->type === 'nota' ? __('alerts.receipt.annul_note_message') : __('alerts.receipt.annul_message');
                                         @endphp
-                                        <form action="{{ route('receipts.annul', $receipt) }}" method="POST" x-data @submit.prevent="$store.confirmModal.show('{{ str_replace("'", "\'", $annulMsg) }}', '{{ __('alerts.receipt.annul_title') }}', () => $el.submit())">
+                                        <form action="{{ route('receipts.annul', $receipt) }}" method="POST" x-data @submit.prevent="$store.confirmModal.show('{{ str_replace(["'", "\n", "\r"], ["\'", "\\n", ""], $annulMsg) }}', '{{ __('alerts.receipt.annul_title') }}', () => $el.submit())">
                                             @csrf @method('PATCH')
                                             <button type="submit" class="text-hostal-muted hover:text-hostal-danger transition-colors p-1" title="Anular Baja">
                                                 <i data-lucide="ban" class="w-4 h-4"></i>
@@ -466,9 +500,9 @@
                     </x-button>
                 @endif
             @else
-                <div class="text-center bg-hostal-surface p-3 rounded-lg border border-hostal-border border-dashed">
+                <x-card padding="p-3" class="text-center">
                     <p class="text-xs text-hostal-muted uppercase tracking-wider font-semibold">Emisión de CPE habilitada al Liquidar y cerrar Salida.</p>
-                </div>
+                </x-card>
             @endif
         </x-card>
 

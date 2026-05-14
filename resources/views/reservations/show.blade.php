@@ -10,9 +10,9 @@
 
 @section('actions')
     @if(in_array($reservation->status, ['pending', 'confirmed']))
-        <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.remove('hidden')" class="px-4 py-2 bg-hostal-primary-soft text-hostal-primary hover:saturate-150 rounded-lg flex items-center gap-2 transition-colors border border-hostal-primary text-sm font-bold">
-            <i data-lucide="edit-3" class="w-4 h-4"></i> Editar Fechas
-        </button>
+        <x-button type="button" onclick="document.getElementById('edit-reservation-modal').classList.remove('hidden')" variant="secondary" icon="edit-3">
+            Editar Fechas
+        </x-button>
 
         <form action="{{ route('reservations.cancel', $reservation) }}" method="POST"
               x-data @submit.prevent="$store.confirmModal.show('{{ __('alerts.reservation.cancel_message') }}', '{{ __('alerts.reservation.cancel_title') }}', () => $el.submit())">
@@ -34,9 +34,7 @@
                 <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2">
                     <i data-lucide="calendar" class="w-4 h-4 text-hostal-primary"></i> Modificar Reserva
                 </h3>
-                <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="text-hostal-muted hover:text-hostal-text">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <x-button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" variant="ghost" size="icon" icon="x" />
             </div>
             <form action="{{ route('reservations.update', $reservation) }}" method="POST" class="p-6 space-y-4">
                 @csrf @method('PUT')
@@ -62,7 +60,7 @@
                 </div>
 
                 <div class="flex justify-end gap-3 mt-6">
-                    <button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-hostal-text hover:text-hostal-text transition-colors">Cancelar</button>
+                    <x-button type="button" onclick="document.getElementById('edit-reservation-modal').classList.add('hidden')" variant="ghost">Cancelar</x-button>
                     <x-button type="submit" variant="primary">Guardar Cambios</x-button>
                 </div>
             </form>
@@ -73,7 +71,7 @@
     <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
         
         @if($reservation->reservation_group_id)
-            <x-card noPadding class="border-hostal-primary/30 bg-hostal-primary/5 shadow-md">
+            <x-card noPadding>
                 <div class="p-4 border-b border-hostal-primary/20 flex justify-between items-center bg-hostal-bg/50">
                     <h3 class="font-bold text-sm text-hostal-primary uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="users" class="w-4 h-4 text-hostal-primary"></i> Reserva Grupal: {{ $reservation->group->code }}
@@ -82,7 +80,7 @@
                         <span class="text-2xs font-semibold text-hostal-muted uppercase bg-hostal-bg px-2 py-1 rounded border border-hostal-border">
                             {{ $reservation->group->reservations->where('status', '!=', 'cancelled')->count() }} Habitaciones
                         </span>
-                        <a href="{{ route('reservations.group-show', $reservation->group) }}" class="text-2xs font-bold text-hostal-primary bg-hostal-primary-soft px-2 py-1 rounded border border-hostal-primary/30 hover:bg-hostal-primary hover:text-white transition-colors">
+                        <a href="{{ route('reservations.group-show', $reservation->group) }}" class="text-2xs font-bold text-hostal-primary bg-hostal-primary/10 px-2 py-1 rounded border border-hostal-primary/30 hover:bg-hostal-primary hover:text-hostal-on-primary transition-colors">
                             Ver Grupo →
                         </a>
                     </div>
@@ -109,7 +107,7 @@
         @endif
 
         {{-- Card Info Reserva --}}
-        <x-card noPadding class="border-hostal-primary/20   ">
+        <x-card noPadding>
             <div class="p-6 border-b border-hostal-border flex justify-between items-center">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-info-soft border border-hostal-info rounded-xl flex items-center justify-center">
@@ -210,14 +208,13 @@
         
         {{-- Convert to Stay (Entrada) --}}
         @if(in_array($reservation->status, ['pending', 'confirmed']) && now()->startOfDay()->gte($reservation->check_in_date))
-        <x-card class="border-hostal-success relative overflow-hidden bg-hostal-success-soft">
-            <div class="absolute inset-x-0 top-0 h-1 bg-hostal-success"></div>
+        <x-card>
             <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2 mb-4">
                 <i data-lucide="log-in" class="w-5 h-5 text-hostal-success"></i> Confirmar Llegada
             </h3>
             
             @if($reservation->room && $reservation->room->status === 'cleaning')
-            <div class="bg-hostal-warning-soft border border-hostal-warning p-3 rounded-lg mb-4">
+            <div class="bg-hostal-warning/10 border border-hostal-warning p-3 rounded-lg mb-4">
                 <p class="text-xs text-hostal-warning m-0">
                     <strong>Atención:</strong> Habitación {{ $reservation->room->number }} en <strong>Limpieza</strong>. Si continuas, pasará a Ocupada.
                 </p>
@@ -225,7 +222,7 @@
             @endif
 
             @if($reservation->room && $reservation->room->status === 'maintenance')
-            <div class="bg-hostal-danger-soft border border-hostal-danger p-3 rounded-lg mb-4">
+            <div class="bg-hostal-danger/10 border border-hostal-danger p-3 rounded-lg mb-4">
                 <p class="text-xs text-hostal-danger m-0">
                     <strong>🚫 Bloqueado:</strong> Habitación {{ $reservation->room->number }} en <strong>Mantenimiento</strong>.
                 </p>
@@ -247,7 +244,7 @@
             </form>
         </x-card>
         @elseif(in_array($reservation->status, ['pending', 'confirmed']))
-        <x-card class="border-hostal-border">
+        <x-card>
             <h3 class="font-bold text-hostal-muted uppercase tracking-wider text-sm flex items-center gap-2 mb-2">
                 <i data-lucide="clock" class="w-4 h-4 text-hostal-muted"></i> Esperando Llegada
             </h3>
@@ -258,7 +255,7 @@
         @endif
 
         {{-- Resumen Financiero --}}
-        <x-card noPadding class="border-hostal-primary">
+        <x-card noPadding>
             <div class="p-5 border-b border-hostal-border bg-hostal-surface">
                 <h3 class="font-bold text-hostal-text uppercase tracking-wider text-sm flex items-center gap-2">
                     <i data-lucide="calculator" class="w-4 h-4 text-hostal-primary"></i> Estado de Pagos

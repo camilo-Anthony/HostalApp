@@ -282,7 +282,7 @@ class StayController extends Controller
                     'required', 'numeric', 'min:0.01',
                     function ($attribute, $value, $fail) use ($balance) {
                         if ($value > $balance) {
-                            $fail("El monto ingresado (S/ {$value}) supera la deuda pendiente actual (S/ " . number_format($balance, 2) . ").");
+                            $fail("El monto ingresado para {$attribute} (S/ {$value}) supera la deuda pendiente actual (S/ " . number_format($balance, 2) . ").");
                         }
                     }
                 ],
@@ -298,6 +298,12 @@ class StayController extends Controller
                 $data['reference'] ?? null,
                 $data['notes'] ?? null
             );
+
+            // Auto-resolver alertas si el balance llegó a 0
+            if (round($stay->fresh()->balance(), 2) === 0.00) {
+                \App\Models\Alert::autoResolve(\App\Models\Stay::class, $stay->id);
+            }
+
             return back()->with('success', 'Abono registrado correctamente.');
             
         } elseif ($balance < 0) {
@@ -308,7 +314,7 @@ class StayController extends Controller
                     'required', 'numeric', 'min:0.01',
                     function ($attribute, $value, $fail) use ($excedente) {
                         if ($value > $excedente) {
-                            $fail("La devolución (S/ {$value}) supera el excedente a favor del cliente (S/ " . number_format($excedente, 2) . ").");
+                            $fail("La devolución en {$attribute} (S/ {$value}) supera el excedente a favor del cliente (S/ " . number_format($excedente, 2) . ").");
                         }
                     }
                 ],
@@ -324,10 +330,31 @@ class StayController extends Controller
                 $data['reference'] ?? null,
                 "Devolución de Efectivo: " . ($data['notes'] ?? "")
             );
+
+            // Auto-resolver alertas si el balance llegó a 0
+            if (round($stay->fresh()->balance(), 2) === 0.00) {
+                \App\Models\Alert::autoResolve(\App\Models\Stay::class, $stay->id);
+            }
+
             return back()->with('success', 'Devolución de efectivo registrada correctamente.');
             
         } else {
-            return back()->with('error', 'El balance ya se encuentra en S/ 0.00, no hay cobros ni devoluciones pendientes.');
+            // Escenario Saldo a Favor / Vuelto Pendiente: La cuenta está en S/ 0.00 pero el cajero recibió dinero que no puede devolver.
+            // Se ingresa el dinero físico a la caja y se genera un balance negativo a la cuenta.
+            $data = $request->validate([
+                'amount' => 'required|numeric|min:0.01',
+                'method' => 'required|string',
+                'notes' => 'required|string', // Obligamos a poner nota
+            ]);
+            
+            $this->cashService->registerIncome(
+                $stay,
+                $data['amount'],
+                $data['method'],
+                null,
+                "VUELTO PENDIENTE / SALDO A FAVOR: " . $data['notes']
+            );
+            return back()->with('success', 'Saldo a favor registrado. La caja ha ingresado S/ ' . number_format($data['amount'], 2) . ' y la cuenta del cliente tiene saldo a favor.');
         }
     }
 
@@ -336,19 +363,27 @@ class StayController extends Controller
      */
     public function checkout(Stay $stay)
     {
-        $this->stayService->checkOut($stay);
-        
-        $balance = $stay->fresh()->balance();
-        if (round($balance, 2) !== 0.00) {
-            return redirect()->route('stays.show', $stay)
-                ->with('warning', 'Check-out realizado, PERO existe un saldo pendiente de S/ ' . number_format(abs($balance), 2) . ' que debe ser liquidado.');
-        }
+        try {
+            $this->stayService->checkOut($stay);
+            
+            $balance = $stay->fresh()->balance();
+            if (round($balance, 2) !== 0.00) {
+                return redirect()->route('stays.show', $stay)
+                    ->with('warning', 'Check-out realizado, PERO existe un saldo pendiente de S/ ' . number_format(abs($balance), 2) . ' que debe ser liquidado.');
+            }
 
-        return redirect()->route('stays.show', $stay)->with('success', 'Check-out realizado correctamente.');
+            // Auto-resolver alertas previas (ej: 'Salida Vencida') solo si la cuenta quedó saldada
+            \App\Models\Alert::autoResolve(\App\Models\Stay::class, $stay->id);
+
+            return redirect()->route('stays.show', $stay)->with('success', 'Check-out realizado correctamente.');
+        } catch (\App\Exceptions\BusinessException $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /**
-     * Pago grupal independiente — registra un abono al grupo sin necesidad de extender.
+     * Pago grupal — distribuye el abono proporcionalmente entre las habitaciones activas,
+     * o registra una devolución si el grupo tiene excedente.
      */
     public function groupPayment(Request $request, StayGroup $group)
     {
@@ -358,84 +393,87 @@ class StayController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
-        $firstActive = Stay::where('stay_group_id', $group->id)
+        // Obtener estadías del grupo (activas o finalizadas con saldo pendiente)
+        $activeStays = Stay::where('stay_group_id', $group->id)
             ->whereIn('status', ['active', 'overdue'])
-            ->first();
+            ->with('cashMovements', 'sales')
+            ->get();
 
-        if (!$firstActive) {
-            return back()->with('error', 'No hay estadías activas en este grupo.');
+        // Si no hay activas, buscar finalizadas para liquidar saldos pendientes
+        if ($activeStays->isEmpty()) {
+            $finishedStays = Stay::where('stay_group_id', $group->id)
+                ->where('status', 'finished')
+                ->with('cashMovements', 'sales')
+                ->get();
+
+            $finishedBalance = $finishedStays->sum(fn($s) => ($s->totalAmount() + $s->totalConsumptions()) - $s->totalPaid());
+
+            if ($finishedStays->isEmpty() || round($finishedBalance, 2) == 0) {
+                return back()->with('error', 'No hay estadías con saldo pendiente en este grupo.');
+            }
+
+            // Usar las finalizadas para procesar el saldo
+            $activeStays = $finishedStays;
         }
 
-        try {
-            $this->cashService->registerIncome(
-                $firstActive,
-                $data['amount'],
-                $data['method'],
-                $data['notes'],
-                "Pago grupal ({$group->code})"
-            );
+        // Calcular balance real del grupo
+        $groupBalance = $activeStays->sum(fn($s) => ($s->totalAmount() + $s->totalConsumptions()) - $s->totalPaid());
 
-            return redirect()->route('stays.group-show', $group)
-                ->with('success', "Pago de S/ " . number_format($data['amount'], 2) . " registrado al grupo.");
+        try {
+            return \Illuminate\Support\Facades\DB::transaction(function () use ($data, $activeStays, $group, $groupBalance) {
+                if (round($groupBalance, 2) > 0) {
+                    // Escenario: El grupo debe dinero → Abono
+                    if ($data['amount'] > $groupBalance) {
+                        return back()->withInput()->with('error', 'El monto ingresado (S/ ' . number_format($data['amount'], 2) . ') supera la deuda grupal pendiente (S/ ' . number_format($groupBalance, 2) . ').');
+                    }
+
+                    $this->cashService->distributeIncome(
+                        $activeStays,
+                        $data['amount'],
+                        $data['method'],
+                        $data['notes'] ?? null,
+                        "Pago grupal ({$group->code})"
+                    );
+
+                    // Auto-resolver alertas de estadías cuyo balance llegó a 0
+                    foreach ($activeStays as $s) {
+                        if (round($s->fresh()->balance(), 2) === 0.00) {
+                            \App\Models\Alert::autoResolve(\App\Models\Stay::class, $s->id);
+                        }
+                    }
+
+                    return redirect()->route('stays.group-show', $group)
+                        ->with('success', "Pago de S/ " . number_format($data['amount'], 2) . " distribuido entre {$activeStays->count()} habitaciones.");
+
+                } elseif (round($groupBalance, 2) < 0) {
+                    // Escenario: El hotel le debe al huésped → Devolución
+                    $excedente = abs($groupBalance);
+                    if ($data['amount'] > $excedente) {
+                        return back()->withInput()->with('error', 'La devolución (S/ ' . number_format($data['amount'], 2) . ') supera el excedente a favor del cliente (S/ ' . number_format($excedente, 2) . ').');
+                    }
+
+                    $this->cashService->registerRefund(
+                        $activeStays->first(),
+                        $data['amount'],
+                        $data['method'],
+                        $data['notes'] ?? null,
+                        "Devolución grupal ({$group->code})"
+                    );
+
+                    // Auto-resolver alertas si el balance del beneficiario llegó a 0
+                    $refundTarget = $activeStays->first();
+                    if (round($refundTarget->fresh()->balance(), 2) === 0.00) {
+                        \App\Models\Alert::autoResolve(\App\Models\Stay::class, $refundTarget->id);
+                    }
+
+                    return redirect()->route('stays.group-show', $group)
+                        ->with('success', "Devolución de S/ " . number_format($data['amount'], 2) . " registrada correctamente.");
+
+                } else {
+                    return back()->with('error', 'El grupo tiene la cuenta saldada. No hay deuda ni excedente pendiente.');
+                }
+            });
         } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
-        }
-    }
-
-    /**
-     * Extensión grupal — extiende todas las estadías activas del grupo a la misma fecha.
-     */
-    public function groupExtend(Request $request, StayGroup $group)
-    {
-        $data = $request->validate([
-            'new_checkout_at' => 'required|date|after:now',
-            'reason' => 'nullable|string|max:500',
-            'payment_amount' => 'nullable|numeric|min:0',
-            'payment_method' => 'nullable|string',
-            'payment_reference' => 'nullable|string',
-        ]);
-
-        try {
-            $paymentData = null;
-            if (!empty($data['payment_amount']) && $data['payment_amount'] > 0) {
-                $paymentData = [
-                    'amount' => $data['payment_amount'],
-                    'method' => $data['payment_method'] ?? 'cash',
-                    'reference' => $data['payment_reference'] ?? null,
-                ];
-            }
-
-            $rooms = $this->stayService->extendGroup($group, $data['new_checkout_at'], $data['reason'], $paymentData);
-            $roomList = implode(', ', $rooms);
-
-            return redirect()->route('stays.group-show', $group)
-                ->with('success', "Extensión grupal aplicada. Habitaciones extendidas: {$roomList}.");
-        } catch (\App\Exceptions\BusinessException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
-        }
-    }
-
-    /**
-     * Check-out grupal — cierra todas las estadías activas del grupo.
-     */
-    public function groupCheckout(StayGroup $group)
-    {
-        try {
-            $rooms = $this->stayService->checkOutGroup($group);
-            $roomList = implode(', ', $rooms);
-            
-            // Verificar si hay deuda pendiente en las habitaciones cerradas
-            $closedStays = $group->stays()->whereIn('room_number_snapshot', $rooms)->get();
-            $totalBalance = $closedStays->sum(fn($s) => $s->balance());
-
-            if (round($totalBalance, 2) !== 0.00) {
-                return redirect()->route('stays.group-show', $group)
-                    ->with('warning', "Checkout grupal completado ({$roomList}), PERO existen saldos pendientes por S/ " . number_format(abs($totalBalance), 2) . ". Revise el balance.");
-            }
-
-            return redirect()->route('stays.group-show', $group)
-                ->with('success', "Checkout grupal completado. Habitaciones cerradas: {$roomList}.");
-        } catch (\App\Exceptions\BusinessException $e) {
             return back()->with('error', $e->getMessage());
         }
     }

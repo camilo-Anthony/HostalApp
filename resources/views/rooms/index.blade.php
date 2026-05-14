@@ -15,10 +15,10 @@
 @php
     $typeMap = \App\Models\Setting::getRoomTypes();
     $statuses = [
-        'available'   => ['label' => 'Disponibles',    'border' => 'border-hostal-success', 'dot' => 'bg-hostal-success'],
-        'occupied'    => ['label' => 'Ocupadas',        'border' => 'border-hostal-primary', 'dot' => 'bg-hostal-primary'],
-        'cleaning'    => ['label' => 'En Limpieza',     'border' => 'border-hostal-warning', 'dot' => 'bg-hostal-warning'],
-        'maintenance' => ['label' => 'Mantenimiento',   'border' => 'border-hostal-danger',  'dot' => 'bg-hostal-danger'],
+        'available'   => ['label' => 'Disponibles',    'dot' => 'bg-hostal-success'],
+        'occupied'    => ['label' => 'Ocupadas',        'dot' => 'bg-hostal-primary'],
+        'cleaning'    => ['label' => 'En Limpieza',     'dot' => 'bg-hostal-warning'],
+        'maintenance' => ['label' => 'Mantenimiento',   'dot' => 'bg-hostal-danger'],
     ];
 @endphp
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
@@ -28,20 +28,22 @@
             $count = $filtered->count();
             $byType = $filtered->groupBy('type');
         @endphp
-        <div class="bg-hostal-surface border {{ $ui['border'] }} rounded-lg p-3">
-            <div class="flex items-center justify-between mb-1">
-                <span class="text-xs text-hostal-muted uppercase tracking-wider font-semibold">{{ $ui['label'] }}</span>
-                <span class="w-2 h-2 rounded-full {{ $ui['dot'] }}"></span>
-            </div>
-            <span class="text-xl font-extrabold text-hostal-text">{{ $count }}</span>
+        <x-stat-card label="{{ $ui['label'] }}" value="{{ $count }}" class="!border-transparent shadow-sm">
+            <x-slot:label>
+                <div class="flex items-center justify-between">
+                    <span>{{ $ui['label'] }}</span>
+                    <span class="w-2 h-2 rounded-full {{ $ui['dot'] }}"></span>
+                </div>
+            </x-slot:label>
+            
             @if($count > 0)
-                <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5">
+                <div class="flex flex-wrap gap-x-3 gap-y-0.5">
                     @foreach($byType as $type => $group)
-                        <span class="text-xs text-hostal-muted">{{ $typeMap[$type] ?? $type }} <span class="font-bold text-hostal-text">{{ $group->count() }}</span></span>
+                        <span>{{ $typeMap[$type] ?? $type }} <span class="font-bold text-hostal-text">{{ $group->count() }}</span></span>
                     @endforeach
                 </div>
             @endif
-        </div>
+        </x-stat-card>
     @endforeach
 </div>
 
@@ -56,19 +58,18 @@
             }
             
             $statusMap = [
-                'available'   => ['bg' => 'bg-hostal-surface', 'border' => 'border-hostal-success', 'text' => 'text-hostal-success', 'label' => 'Disponible', 'variant' => 'success'],
-                'occupied'    => ['bg' => 'bg-hostal-surface', 'border' => 'border-hostal-primary', 'text' => 'text-hostal-primary', 'label' => 'Ocupada', 'variant' => 'primary'],
-                'cleaning'    => ['bg' => 'bg-hostal-surface', 'border' => 'border-hostal-warning', 'text' => 'text-hostal-warning', 'label' => 'Limpieza', 'variant' => 'warning'],
-                'maintenance' => ['bg' => 'bg-hostal-surface', 'border' => 'border-hostal-danger', 'text' => 'text-hostal-danger', 'label' => 'Mantenimiento', 'variant' => 'danger']
+                'available'   => ['bg' => 'bg-hostal-surface', 'border' => '!border-hostal-success', 'text' => 'text-hostal-success', 'label' => 'Disponible', 'variant' => 'success'],
+                'occupied'    => ['bg' => 'bg-hostal-surface', 'border' => '!border-hostal-primary', 'text' => 'text-hostal-primary', 'label' => 'Ocupada', 'variant' => 'primary'],
+                'cleaning'    => ['bg' => 'bg-hostal-surface', 'border' => '!border-hostal-warning', 'text' => 'text-hostal-warning', 'label' => 'Limpieza', 'variant' => 'warning'],
+                'maintenance' => ['bg' => 'bg-hostal-surface', 'border' => '!border-hostal-danger', 'text' => 'text-hostal-danger', 'label' => 'Mantenimiento', 'variant' => 'danger']
             ];
             $ui = $statusMap[$room->status] ?? $statusMap['maintenance'];
             
             $typeMap = \App\Models\Setting::getRoomTypes();
         @endphp
 
-        <div class="bg-hostal-surface border {{ $ui['border'] }} rounded-[14px] p-5 flex flex-col relative overflow-hidden group transition-all duration-300 {{ $href ? 'cursor-pointer hover:-translate-y-1 hover: hover:border-hostal-border hover:bg-hostal-surface' : '' }}"
-            @if($href) onclick="window.location='{{ $href }}'" @endif>
-            
+        <x-card padding="p-5" class="relative group transition-all duration-300 {{ $href ? 'cursor-pointer hover:-translate-y-1 hover:!border-hostal-border hover:bg-hostal-surface' : '' }}"
+            onclick="{{ $href ? 'window.location=\'' . $href . '\'' : '' }}">
 
             <div class="flex justify-between items-start mb-4">
                 <span class="text-[34px] leading-none font-black text-hostal-text tracking-tight">{{ $room->number }}</span>
@@ -112,7 +113,7 @@
                     </x-button>
                 @endif
             </div>
-        </div>
+        </x-card>
     @endforeach
 </div>
 @endsection

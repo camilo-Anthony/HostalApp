@@ -75,32 +75,28 @@
                     <td class="px-5 py-3 text-right">
                         <div class="flex gap-1 justify-end flex-wrap">
                             @if($receipt->sunat_pdf_url && $receipt->sunat_estado === 'aceptado')
-                                <a href="{{ $receipt->sunat_pdf_url }}" target="_blank" title="Ver en Aurora"
-                                   class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-primary-soft text-hostal-primary text-2xs font-bold hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="cloud" class="w-3 h-3"></i> Nube
-                                </a>
+                                <x-button href="{{ $receipt->sunat_pdf_url }}" target="_blank" title="Ver en Aurora" variant="primary" size="xs" icon="cloud" class="bg-hostal-primary/10 border-transparent !text-hostal-primary hover:bg-hostal-elevated">
+                                    Nube
+                                </x-button>
                             @elseif($receipt->sunat_estado === 'rechazado')
-                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-danger-soft text-hostal-danger text-2xs font-bold opacity-50 cursor-not-allowed">
+                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-danger/10 text-hostal-danger text-[10px] uppercase tracking-wider font-bold opacity-50 cursor-not-allowed">
                                     <i data-lucide="alert-triangle" class="w-3 h-3"></i> Falla
                                 </span>
                             @endif
 
                             @if($receipt->sunat_estado !== 'rechazado')
-                                <a href="{{ route('receipts.show', ['receipt' => $receipt->id, 'format' => 'a4']) }}" target="_blank" title="Formato A4"
-                                   class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-surface text-hostal-text text-2xs font-bold border border-hostal-border hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="file-text" class="w-3 h-3"></i> A4
-                                </a>
-                                <a href="{{ route('receipts.show', ['receipt' => $receipt->id, 'format' => 'ticket']) }}" target="_blank" title="Formato Ticket"
-                                   class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-surface text-hostal-text text-2xs font-bold border border-hostal-border hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="receipt" class="w-3 h-3"></i> Ticket
-                                </a>
+                                <x-button href="{{ route('receipts.show', ['receipt' => $receipt->id, 'format' => 'a4']) }}" target="_blank" title="Formato A4" variant="secondary" size="xs" icon="file-text">
+                                    A4
+                                </x-button>
+                                <x-button href="{{ route('receipts.show', ['receipt' => $receipt->id, 'format' => 'ticket']) }}" target="_blank" title="Formato Ticket" variant="secondary" size="xs" icon="receipt">
+                                    Ticket
+                                </x-button>
                             @endif
 
                             @if($receipt->sunat_xml_url && $receipt->sunat_estado === 'aceptado')
-                                <a href="{{ $receipt->sunat_xml_url }}" target="_blank"
-                                   class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-surface text-hostal-text text-2xs font-bold border border-hostal-border hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="code" class="w-3 h-3"></i> XML
-                                </a>
+                                <x-button href="{{ $receipt->sunat_xml_url }}" target="_blank" variant="secondary" size="xs" icon="code">
+                                    XML
+                                </x-button>
                             @endif
 
                             @if($receipt->status === 'issued' && auth()->user()->role === 'admin')
@@ -109,9 +105,9 @@
                             @endphp
                             <form action="{{ route('receipts.annul', $receipt) }}" method="POST" x-data @submit.prevent="$store.confirmModal.show('{{ str_replace("'", "\'", $annulMsg) }}', '{{ __('alerts.receipt.annul_title') }}', () => $el.submit())">
                                 @csrf @method('PATCH')
-                                <button type="submit" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-hostal-danger-soft text-hostal-danger text-2xs font-bold border border-hostal-danger hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="ban" class="w-3 h-3"></i> Anular
-                                </button>
+                                <x-button type="submit" variant="danger" size="xs" icon="ban" class="bg-hostal-danger/10 border-hostal-danger !text-hostal-danger hover:bg-hostal-elevated">
+                                    Anular
+                                </x-button>
                             </form>
                             @endif
                         </div>

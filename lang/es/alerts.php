@@ -19,8 +19,8 @@ return [
 
     'checkout' => [
         'title' => 'Confirmar Check-out',
-        'debt' => 'Cargos Totales: S/ :expected | Abonado: S/ :paid.\nDEUDA PENDIENTE: S/ :amount.',
-        'refund' => 'Cargos Totales: S/ :expected | Abonado: S/ :paid.\nSALDO A REEMBOLSAR: S/ :amount.',
+        'debt' => "Cargos Totales: S/ :expected | Abonado: S/ :paid.\nDEUDA PENDIENTE: S/ :amount.",
+        'refund' => "Cargos Totales: S/ :expected | Abonado: S/ :paid.\nSALDO A REEMBOLSAR: S/ :amount.",
         'success' => 'Hab. :room no registra deudas (S/ 0.00). ¿Proceder con el check-out?',
         'early_notice' => 'SALIDA ANTICIPADA (:actual/:reserved noches).',
     ],

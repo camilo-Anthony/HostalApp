@@ -14,14 +14,14 @@ class SettingSeeder extends Seeder
         $settings = [
             [
                 'key' => 'business.name',
-                'value' => 'HostalApp',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'Nombre comercial (marca) que aparece en la web y logo alternativo.'
             ],
             [
                 'key' => 'business.legal_name',
-                'value' => 'HostalApp S.A.C.',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'Razón social legal para facturación.'
@@ -35,31 +35,45 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'business.address',
-                'value' => 'Av. Principal 123, Ciudad',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'Dirección principal del negocio.'
             ],
             [
                 'key' => 'business.phone',
-                'value' => '(01) 234-5678',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'Teléfono de contacto.'
             ],
             [
                 'key' => 'business.email',
-                'value' => 'contacto@hostalapp.com',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'Correo electrónico oficial.'
             ],
             [
                 'key' => 'business.ruc',
-                'value' => '20123456789',
+                'value' => '',
                 'group' => 'business',
                 'type' => 'string',
                 'description' => 'RUC de la empresa emisora.'
+            ],
+            [
+                'key' => 'checkin.time',
+                'value' => '14:00',
+                'group' => 'operations',
+                'type' => 'string',
+                'description' => 'Hora oficial a partir de la cual un huésped puede ocupar la habitación.'
+            ],
+            [
+                'key' => 'checkin.threshold',
+                'value' => '06:00',
+                'group' => 'operations',
+                'type' => 'string',
+                'description' => 'Límite de madrugada. Si un huésped llega antes de esta hora, se le cobra la noche anterior.'
             ],
             [
                 'key' => 'checkout.time',
@@ -67,6 +81,13 @@ class SettingSeeder extends Seeder
                 'group' => 'operations',
                 'type' => 'string',
                 'description' => 'Hora predeterminada a la que vence la estadía (Check-out).'
+            ],
+            [
+                'key' => 'checkout.penalty_time',
+                'value' => '18:00',
+                'group' => 'operations',
+                'type' => 'string',
+                'description' => 'Hora a partir de la cual el sistema asume penalidades o cobros extra por salida tardía.'
             ],
             [
                 'key' => 'reservation.expiration_hours',

@@ -21,7 +21,7 @@
         
         <!-- Logo Area -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-12 h-12 bg-hostal-primary text-white rounded-xl font-black text-xl mb-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 bg-hostal-primary text-hostal-on-primary rounded-xl font-black text-xl mb-4">
                 H
             </div>
             <h1 class="text-2xl font-bold tracking-tight text-hostal-text mb-1">HostalApp</h1>
@@ -29,9 +29,8 @@
         </div>
 
         <!-- Card Login -->
-        <div class="bg-hostal-surface border border-hostal-border sm:rounded-2xl p-6 md:p-8 rounded-xl relative overflow-hidden transition-colors duration-300">
-            <!-- Accent effect -->
-            <div class="absolute top-0 left-0 w-full h-1 bg-hostal-primary"></div>
+        <x-card class="relative" padding="p-6 md:p-8">
+            <!-- Accent effect removed -->
 
             <form method="POST" action="{{ route('login') }}" class="space-y-5">
                 @csrf
@@ -61,12 +60,12 @@
                 </div>
 
                 <div class="pt-2">
-                    <button type="submit" class="w-full bg-hostal-primary hover:bg-blue-600 text-white font-bold py-3.5 px-4 rounded-lg transition-all active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-hostal-surface focus:ring-hostal-primary text-base">
+                    <x-button type="submit" variant="primary" class="w-full py-3.5 text-base">
                         Ingresar a la Plataforma
-                    </button>
+                    </x-button>
                 </div>
             </form>
-        </div>
+        </x-card>
 
     </div>
 

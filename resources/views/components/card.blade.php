@@ -1,6 +1,6 @@
 @props(['title' => false, 'padding' => 'p-4 md:p-6', 'noPadding' => false])
 
-<div {{ $attributes->merge(['class' => 'bg-hostal-surface border border-hostal-border rounded-lg md:rounded-xl overflow-clip flex flex-col']) }}>
+<div {{ $attributes->merge(['class' => 'bg-hostal-surface border border-hostal-border shadow-sm rounded-lg md:rounded-xl overflow-clip flex flex-col transition-shadow duration-300']) }}>
     @if ($title || isset($headerActions))
         <div class="px-4 md:px-5 py-3 md:py-4 border-b border-hostal-border flex flex-col sm:flex-row justify-between items-start sm:items-center bg-hostal-bg gap-3">
             @if($title)

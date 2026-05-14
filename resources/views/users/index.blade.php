@@ -32,13 +32,13 @@
                 <tr class="hover:bg-hostal-elevated transition-colors">
                     <td class="px-5 py-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-hostal-primary-soft border border-hostal-primary flex items-center justify-center text-xs font-bold text-hostal-primary">
+                            <div class="w-8 h-8 rounded-full bg-hostal-primary/10 border border-hostal-primary flex items-center justify-center text-xs font-bold text-hostal-primary">
                                 {{ strtoupper(substr($user->name, 0, 1)) }}
                             </div>
                             <div>
                                 <span class="font-medium text-hostal-text">{{ $user->name }}</span>
                                 @if($user->is_protected)
-                                    <span class="text-2xs bg-hostal-warning-soft text-hostal-warning px-1.5 py-0.5 rounded font-bold ml-2 uppercase">Protegido</span>
+                                    <span class="text-2xs bg-hostal-warning/10 text-hostal-warning px-1.5 py-0.5 rounded font-bold ml-2 uppercase">Protegido</span>
                                 @endif
                             </div>
                         </div>
@@ -48,7 +48,7 @@
                         @if($user->role === 'admin')
                             <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-info-soft text-hostal-info uppercase">Admin</span>
                         @else
-                            <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-primary-soft text-hostal-primary uppercase">Recepción</span>
+                            <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-primary/10 text-hostal-primary uppercase">Recepción</span>
                         @endif
                     </td>
                     <td class="px-5 py-3 text-center">
@@ -59,17 +59,11 @@
                     </td>
                     <td class="px-5 py-3 text-right">
                         <div class="flex gap-1 justify-end">
-                            <a href="{{ route('users.edit', $user) }}"
-                               class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                            </a>
+                            <x-button href="{{ route('users.edit', $user) }}" variant="secondary" size="icon" icon="pencil" title="Editar" />
                             @if(!$user->is_protected)
                             <form action="{{ route('users.toggle-active', $user) }}" method="POST">
                                 @csrf @method('PATCH')
-                                <button type="submit"
-                                        class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-{{ $user->is_active ? 'danger' : 'success' }} hover:bg-hostal-elevated transition-colors">
-                                    <i data-lucide="{{ $user->is_active ? 'user-x' : 'user-check' }}" class="w-3.5 h-3.5"></i>
-                                </button>
+                                <x-button type="submit" variant="{{ $user->is_active ? 'danger' : 'success' }}" size="icon" icon="{{ $user->is_active ? 'user-x' : 'user-check' }}" title="{{ $user->is_active ? 'Desactivar' : 'Activar' }}" />
                             </form>
                             @endif
                         </div>

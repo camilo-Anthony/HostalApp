@@ -18,7 +18,7 @@
 
 @section('content')
 <div x-data="stayHistorySearch">
-<div class="mb-6 bg-hostal-surface border border-hostal-border rounded-xl p-4 shadow-sm" x-cloak>
+<x-card class="mb-6 shadow-sm" x-cloak>
     <form action="{{ route('stays.history') }}" method="GET" class="flex flex-col sm:flex-row gap-4 items-end" @submit.prevent>
         <div class="flex-1 w-full relative">
             <label for="search" class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Buscador</label>
@@ -38,7 +38,7 @@
             </x-button>
         </div>
     </form>
-</div>
+</x-card>
 
 <div id="table-dynamic-container" x-ref="tableContainer" :class="{'opacity-50 transition-opacity': isLoading}">
 
@@ -62,7 +62,7 @@
                 <tr class="hover:bg-hostal-elevated transition-colors group">
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-2">
-                            <span class="text-base font-bold text-hostal-text drop-">{{ $stay->room_number_snapshot }}</span>
+                            <span class="text-base font-bold text-hostal-text">{{ $stay->room_number_snapshot }}</span>
                             @if($stay->stay_group_id)
                                 <x-badge variant="primary" class="!px-1 !py-0 !text-[9px] uppercase tracking-tighter">GRUPAL</x-badge>
                             @endif
@@ -87,9 +87,7 @@
                         S/ {{ number_format($stay->totalPaid(), 2) }}
                     </td>
                     <td class="px-5 py-3 whitespace-nowrap text-right">
-                        <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors">
-                            <i data-lucide="eye" class="w-4 h-4"></i>
-                        </a>
+                        <x-button href="{{ route('stays.show', $stay) }}" variant="secondary" size="icon" icon="eye" />
                     </td>
                 </tr>
                 @empty

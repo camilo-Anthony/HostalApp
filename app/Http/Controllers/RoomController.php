@@ -147,7 +147,7 @@ class RoomController extends Controller
                 return back()->with('error', "No se puede bloquear la habitación {$lockedRoom->number}. Existen Reservas confirmadas o Huéspedes alojados que colisionan con estas fechas. Por favor, libere/mueva logísticamente estos compromisos a otra habitación antes de programar el mantenimiento.");
             }
 
-            $maintenance = $lockedRoom->maintenances()->create($data + ['created_by' => auth()->id()]);
+            $lockedRoom->maintenances()->create($data + ['created_by' => auth()->id()]);
             $this->audit->log('maintenance_scheduled', 'rooms', $lockedRoom, null, $data);
 
             // Si el mantenimiento inicia hoy o ya pasó, cambiar estado inmediatamente

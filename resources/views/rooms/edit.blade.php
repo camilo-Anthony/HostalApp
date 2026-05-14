@@ -33,7 +33,7 @@
         </x-card>
 
         @if(!$room->hasActiveOperations() && auth()->user()->isAdmin())
-        <x-card noPadding class="border-hostal-danger">
+        <x-card noPadding>
             <div class="p-5 flex flex-col sm:flex-row gap-4 items-center justify-between">
                 <div>
                     <h3 class="text-sm font-bold text-hostal-danger mb-1">Zona de Peligro</h3>
@@ -54,7 +54,7 @@
     <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-6">
         
         {{-- Registrar Mantenimiento --}}
-        <x-card title="Programar Mantenimiento" class="border-hostal-warning">
+        <x-card title="Programar Mantenimiento">
             <form action="{{ route('rooms.maintenance.store', $room) }}" method="POST" class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-2 gap-4">

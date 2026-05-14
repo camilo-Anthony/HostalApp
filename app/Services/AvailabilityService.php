@@ -150,19 +150,19 @@ class AvailabilityService
     {
         $fromCarbon = \Carbon\Carbon::parse($from);
         $toCarbon = \Carbon\Carbon::parse($to);
+        $endOfToday = now()->endOfDay();
 
         return Stay::whereIn('status', ['active', 'overdue'])
             ->when($excludeStayId, fn($q) => $q->where('id', '!=', $excludeStayId))
-            ->get()
-            ->filter(function ($stay) use ($fromCarbon, $toCarbon) {
-                if ($stay->check_in_at >= $toCarbon) return false;
-                
-                // If it's overdue, it blocks at least until the end of today
-                $effectiveEnd = $stay->estimated_checkout_at->isPast() 
-                    ? now()->endOfDay() 
-                    : $stay->estimated_checkout_at;
-                    
-                return $effectiveEnd > $fromCarbon;
+            ->where('check_in_at', '<', $toCarbon)
+            ->where(function ($q) use ($fromCarbon, $endOfToday) {
+                // Normal: estimated_checkout_at > from
+                $q->where('estimated_checkout_at', '>', $fromCarbon)
+                  // Overdue: estimated_checkout_at ya pasó pero bloquea hasta fin del día
+                  ->orWhere(function ($q2) use ($fromCarbon, $endOfToday) {
+                      $q2->where('estimated_checkout_at', '<', now())
+                         ->where($endOfToday, '>', $fromCarbon);
+                  });
             })
             ->pluck('room_id');
     }
@@ -193,20 +193,20 @@ class AvailabilityService
     {
         $fromCarbon = \Carbon\Carbon::parse($from);
         $toCarbon = \Carbon\Carbon::parse($to);
+        $endOfToday = now()->endOfDay();
 
         return Stay::where('room_id', $roomId)
             ->whereIn('status', ['active', 'overdue'])
             ->when($excludeStayId, fn($q) => $q->where('id', '!=', $excludeStayId))
-            ->get()
-            ->contains(function ($stay) use ($fromCarbon, $toCarbon) {
-                if ($stay->check_in_at >= $toCarbon) return false;
-                
-                $effectiveEnd = $stay->estimated_checkout_at->isPast() 
-                    ? now()->endOfDay() 
-                    : $stay->estimated_checkout_at;
-                    
-                return $effectiveEnd > $fromCarbon;
-            });
+            ->where('check_in_at', '<', $toCarbon)
+            ->where(function ($q) use ($fromCarbon, $endOfToday) {
+                $q->where('estimated_checkout_at', '>', $fromCarbon)
+                  ->orWhere(function ($q2) use ($fromCarbon, $endOfToday) {
+                      $q2->where('estimated_checkout_at', '<', now())
+                         ->where($endOfToday, '>', $fromCarbon);
+                  });
+            })
+            ->exists();
     }
 
     private function hasReservationConflict(int $roomId, string $from, string $to, ?int $excludeReservationId): bool

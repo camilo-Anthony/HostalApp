@@ -28,7 +28,7 @@ class ReservationService
                 'code' => 'RES-' . strtoupper(Str::random(6)),
             ]);
 
-            $totalAmount = 0;
+
             $reservations = [];
 
             foreach ($reservationsData as $resData) {
@@ -42,7 +42,6 @@ class ReservationService
                 $nights = max(1, \Carbon\Carbon::parse($resData['check_in_date'])->diffInDays(\Carbon\Carbon::parse($resData['check_out_date'])));
                 $price = $resData['price_per_night'] ?? $room->price_per_night;
                 $total = $price * $nights;
-                $totalAmount += $total;
 
                 $reservation = $group->reservations()->create([
                     'room_id' => $room->id,
@@ -132,19 +131,12 @@ class ReservationService
 
             foreach ($activeReservations as $reservation) {
                 // Verificar disponibilidad de la habitación
-                $overlapping = Reservation::where('room_id', $reservation->room_id)
-                    ->where('id', '!=', $reservation->id)
-                    ->whereNotIn('status', ['cancelled', 'converted'])
-                    ->where(function ($q) use ($newCheckIn, $newCheckOut) {
-                        $q->whereBetween('check_in_date', [$newCheckIn, $newCheckOut->copy()->subDay()])
-                          ->orWhereBetween('check_out_date', [$newCheckIn->copy()->addDay(), $newCheckOut])
-                          ->orWhere(function ($q2) use ($newCheckIn, $newCheckOut) {
-                              $q2->where('check_in_date', '<=', $newCheckIn)
-                                 ->where('check_out_date', '>=', $newCheckOut);
-                          });
-                    })->exists();
-
-                if ($overlapping) {
+                if (!$this->availability->isAvailable(
+                    $reservation->room_id, 
+                    $newCheckIn->format('Y-m-d'), 
+                    $newCheckOut->format('Y-m-d'),
+                    excludeReservationId: $reservation->id
+                )) {
                     throw new BusinessException("La habitación {$reservation->room_number_snapshot} no está disponible para las nuevas fechas.");
                 }
 
@@ -329,15 +321,25 @@ class ReservationService
             foreach ($activeReservations as $reservation) {
                 $room = Room::lockForUpdate()->findOrFail($reservation->room_id);
 
+                $checkIn = now();
+                $checkOut = \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12);
+
+                if (!$this->availability->isAvailable(
+                    $room->id, $checkIn->toDateTimeString(), $checkOut->toDateTimeString(),
+                    excludeReservationId: $reservation->id
+                )) {
+                    throw new BusinessException(
+                        "La habitación {$room->number} ya no está disponible. "
+                        . "Verifique conflictos con otras estadías o mantenimientos."
+                    );
+                }
+
                 // Block if room is in maintenance
                 if ($room->status === 'maintenance') {
                     throw new BusinessException(
                         "La habitación {$room->number} está en mantenimiento. Retire el mantenimiento antes de hacer el check-in grupal."
                     );
                 }
-
-                $checkIn = now();
-                $checkOut = \Carbon\Carbon::parse($reservation->check_out_date)->setHour(12);
 
                 $observations = "Check-in grupal desde reserva #{$reservation->id}";
                 if ($room->status === 'cleaning') {

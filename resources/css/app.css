@@ -6,25 +6,28 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', sans-serif;
 
+    /* === 12 Colores Base (Palette C: Obsidian & Electric Blue) === */
     --color-hostal-bg: var(--bg);
     --color-hostal-surface: var(--surface);
     --color-hostal-border: var(--border);
     --color-hostal-elevated: var(--elevated);
     --color-hostal-text: var(--text);
     --color-hostal-muted: var(--muted);
-
-    --color-hostal-bodybg: var(--bodybg);
-
     --color-hostal-primary: var(--primary);
-    --color-hostal-primary-soft: var(--primary-soft);
     --color-hostal-accent: var(--accent);
     --color-hostal-success: var(--success);
-    --color-hostal-success-soft: var(--success-soft);
     --color-hostal-danger: var(--danger);
-    --color-hostal-danger-soft: var(--danger-soft);
     --color-hostal-warning: var(--warning);
-    --color-hostal-warning-soft: var(--warning-soft);
     --color-hostal-info: var(--info);
+
+    /* Derivados (referencian los 12 base, sin hex nuevos) */
+    --color-hostal-bodybg: var(--bodybg);
+    --color-hostal-on-primary: var(--on-color);
+    --color-hostal-on-accent: var(--on-accent);
+    --color-hostal-on-success: var(--on-color);
+    --color-hostal-on-danger: var(--on-color);
+    --color-hostal-on-warning: var(--on-color);
+    --color-hostal-on-info: var(--on-color);
 
     /* Estándar Tipográfico Dashboard */
     --text-2xs: 0.65rem;
@@ -34,49 +37,72 @@
 }
 
 :root {
-    /* Dark Mode Default (Obsidian) */
-    --bodybg: #000000;
+    /* Dark Mode — Palette C (12 colores exactos del mockup) */
     --bg: #09090b;
+    /* 1. BG */
     --surface: #18181b;
+    /* 2. Card */
     --border: #27272a;
+    /* 3. Border */
     --elevated: #3f3f46;
-    --text: #e4e4e7;
-    --muted: #a1a1aa;
-
-    /* Semantic Branding (Dark/Obsidian) */
-    --primary: #3b82f6;
-    --primary-soft: #1e3a8a;
+    /* 4. Elevated */
+    --text: #fafafa;
+    /* 5. Text */
+    --muted: #71717a;
+    /* 6. Muted */
+    --primary: #2563eb;
+    /* 7. Primary */
     --accent: #38bdf8;
+    /* 8. Accent */
     --success: #22c55e;
-    --success-soft: #064e3b;
+    /* 9. Success */
     --danger: #ef4444;
-    --danger-soft: #450a0a;
+    /* 10. Danger */
     --warning: #f59e0b;
-    --warning-soft: #451a03;
+    /* 11. Warning */
     --info: #8b5cf6;
+    /* 12. Info */
+
+    /* Derivados */
+    --bodybg: #000000;
+    --on-color: var(--text);
+    --on-accent: var(--bg);
+    /* #09090b para contrastar sobre cyan (#38bdf8) */
 }
 
 .light {
-    /* Light Mode Overrides (Softer & Premium) */
-    --bodybg: #f1f5f9;
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --border: #e2e8f0;
-    --elevated: #cbd5e1;
-    --text: #1e293b;
-    --muted: #64748b;
-
-    /* Semantic Branding (Light) */
+    /* Light Mode — Slate palette (Blue-grey tinted like Linear/Vercel) */
+    --bg: #e2e8f0;
+    /* 1. BG      Slate 200 - Gris marcado para diferenciar claramente */
+    --surface: #f8fafc;
+    /* 2. Card    Slate 50  - Blanco "roto" (off-white), NO blanco puro */
+    --border: #bac3ce;
+    /* 3. Border  Slate 300 - Bordes con mayor presencia */
+    --elevated: #f1f5f9;
+    /* 4. Elevated Slate 100 - Hover de elementos sobre las tarjetas */
+    --text: #0f172a;
+    /* 5. Text    Slate 900 - Contraste perfecto para lectura */
+    --muted: #475569;
+    /* 6. Muted   Slate 600 - Textos secundarios un poco más oscuros por el fondo */
     --primary: #2563eb;
-    --primary-soft: #dbeafe;
+    /* 7. Primary Blue 600 */
     --accent: #0ea5e9;
+    /* 8. Accent  Sky 500 */
     --success: #16a34a;
-    --success-soft: #dcfce7;
+    /* 9. Success */
     --danger: #dc2626;
-    --danger-soft: #fee2e2;
+    /* 10. Danger */
     --warning: #d97706;
-    --warning-soft: #fef3c7;
-    --info: #7c3aed;
+    /* 11. Warning */
+    --info: #8b5cf6;
+    /* 12. Info   Violet 500 */
+
+    /* Derivados */
+    --bodybg: #f1f5f9;
+    /* Fondo exterior/Sidebar (Slate 100) - Se mantiene como pediste */
+    --on-color: #f8fafc;
+    /* Texto sobre colores primarios (Off-white) */
+    --on-accent: #f8fafc;
 }
 
 /* Mata todas las transiciones durante cambio de tema */
@@ -114,30 +140,28 @@ body {
     background: var(--color-hostal-elevated);
 }
 
-/* Sidebar nav: hidden scrollbar, visible on hover, positioned on left edge */
+
+/* Sidebar scrollbar hiding */
 #sidebar-nav {
     scrollbar-width: none;
-    direction: rtl;
-}
-
-#sidebar-nav>* {
-    direction: ltr;
 }
 
 #sidebar-nav::-webkit-scrollbar {
-    width: 0;
+    display: none;
 }
 
-#sidebar-nav:hover {
-    scrollbar-width: none;
-    scrollbar-color: var(--color-hostal-border) transparent;
-}
+/* Global Focus Rings (Tailwind v4 Base Overrides) */
+@layer base {
+    *:focus-visible {
+        outline: 2px solid var(--color-hostal-accent);
+        outline-offset: 2px;
+    }
 
-#sidebar-nav:hover::-webkit-scrollbar {
-    width: 4px;
-}
-
-#sidebar-nav:hover::-webkit-scrollbar-thumb {
-    background: var(--color-hostal-border);
-    border-radius: 2px;
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--color-hostal-primary) !important;
+        box-shadow: 0 0 0 1px var(--color-hostal-primary) !important;
+        outline: none !important;
+    }
 }

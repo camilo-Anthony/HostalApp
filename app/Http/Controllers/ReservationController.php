@@ -311,7 +311,7 @@ class ReservationController extends Controller
     /**
      * Convertir todo el grupo de reservas a estadías (Check-in grupal).
      */
-    public function groupConvert(Request $request, \App\Models\ReservationGroup $group)
+    public function groupConvert(\App\Models\ReservationGroup $group)
     {
         $stayGroup = $this->reservationService->convertGroupToStays($group);
 
@@ -354,7 +354,7 @@ class ReservationController extends Controller
     /**
      * Cancelar todas las reservas activas del grupo.
      */
-    public function groupCancel(Request $request, \App\Models\ReservationGroup $group)
+    public function groupCancel(\App\Models\ReservationGroup $group)
     {
         $activeReservations = $group->reservations()
             ->whereNotIn('status', ['cancelled', 'converted'])

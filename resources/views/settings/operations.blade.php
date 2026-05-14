@@ -19,7 +19,13 @@
                     <div>
                         <label class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">
                             @if($setting->key === 'checkout.time')
-                                Hora de Salida
+                                Hora de Salida Oficial
+                            @elseif($setting->key === 'checkin.time')
+                                Hora de Entrada Oficial (Check-in)
+                            @elseif($setting->key === 'checkin.threshold')
+                                Corte de Madrugada (Night Audit)
+                            @elseif($setting->key === 'checkout.penalty_time')
+                                Límite para Penalidad por Late Check-out
                             @elseif($setting->key === 'reservation.expiration_hours')
                                 Expiración de Reserva Impaga (horas)
                             @else

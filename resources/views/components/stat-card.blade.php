@@ -10,11 +10,11 @@
         
         @if ($trend)
             @if ($trendType === 'up')
-                <span class="text-2xs md:text-xs text-hostal-success bg-hostal-success-soft px-1.5 py-0.5 rounded flex items-center gap-1 font-bold whitespace-nowrap">
+                <span class="text-2xs md:text-xs text-hostal-success bg-hostal-success/10 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold whitespace-nowrap">
                     <i data-lucide="trending-up" class="w-3 h-3"></i> {{ $trend }}
                 </span>
             @elseif ($trendType === 'down')
-                <span class="text-2xs md:text-xs text-hostal-danger bg-hostal-danger-soft px-1.5 py-0.5 rounded flex items-center gap-1 font-bold whitespace-nowrap">
+                <span class="text-2xs md:text-xs text-hostal-danger bg-hostal-danger/10 px-1.5 py-0.5 rounded flex items-center gap-1 font-bold whitespace-nowrap">
                     <i data-lucide="trending-down" class="w-3 h-3"></i> {{ $trend }}
                 </span>
             @endif

@@ -41,4 +41,19 @@ class Alert extends Model
     {
         return $query->where('severity', 'critical');
     }
+
+    /**
+     * Auto-resolver alertas activas vinculadas a una entidad.
+     * Llamar cuando la condición subyacente se resuelve (ej: balance = 0, checkout hecho).
+     */
+    public static function autoResolve(string $alertableType, int $alertableId): int
+    {
+        return static::where('alertable_type', $alertableType)
+            ->where('alertable_id', $alertableId)
+            ->where('status', 'active')
+            ->update([
+                'status' => 'attended',
+                'attended_at' => now(),
+            ]);
+    }
 }

@@ -8,7 +8,7 @@
     {{-- Financial Settlements Pending --}}
     @if(isset($settlementsPending) && $settlementsPending->count() > 0)
     <x-card noPadding class="border-hostal-warning border-2 shadow-lg shadow-hostal-warning/10">
-        <div class="p-4 border-b border-hostal-warning bg-hostal-warning-soft">
+        <div class="p-4 border-b border-hostal-warning bg-hostal-warning/10">
             <h2 class="text-sm font-bold text-hostal-warning uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="calculator" class="w-4 h-4"></i> Saldos por Liquidar Post-Checkout ({{ $settlementsPending->count() }})
             </h2>
@@ -27,7 +27,7 @@
                     <p class="font-medium text-hostal-text text-sm">Habitación {{ $s->room_number_snapshot }} — Huésped: {{ $s->guest_name }}</p>
                     <p class="text-hostal-muted text-xs mt-0.5">
                         {{ $s->balance() < 0 
-                            ? 'Falta devolver S/ ' . number_format(abs($s->balance()), 2) . ' al cliente (posible falta de sensillo en turno anterior).' 
+                            ? 'Falta devolver S/ ' . number_format(abs($s->balance()), 2) . ' al cliente (posible falta de sencillo en turno anterior).' 
                             : 'El cliente se retiró debiendo S/ ' . number_format($s->balance(), 2) . '.' }}
                     </p>
                 </div>
@@ -37,18 +37,13 @@
             </div>
             @endforeach
         </div>
-        <div class="p-3 bg-hostal-bg border-t border-hostal-border">
-            <p class="text-2xs text-hostal-muted italic text-center">
-                Estos montos distorsionan tu "Monto Esperado" de caja. liquídalos para cuadrar el turno.
-            </p>
-        </div>
     </x-card>
     @endif
 
     {{-- Overdue Stays --}}
     @if(isset($overdueStays) && $overdueStays->count() > 0)
     <x-card noPadding class="border-hostal-danger shadow-lg shadow-hostal-danger/10">
-        <div class="p-4 border-b border-hostal-border bg-hostal-danger-soft">
+        <div class="p-4 border-b border-hostal-border bg-hostal-danger/10">
             <h2 class="text-sm font-bold text-hostal-danger uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4"></i> Salidas Vencidas Bloqueantes ({{ $overdueStays->count() }})
             </h2>
@@ -77,7 +72,7 @@
     {{-- Overdue Cleaning --}}
     @if(isset($overdueCleaning) && $overdueCleaning->count() > 0)
     <x-card noPadding class="border-hostal-warning shadow-lg shadow-hostal-warning/10">
-        <div class="p-4 border-b border-hostal-border bg-hostal-warning-soft">
+        <div class="p-4 border-b border-hostal-border bg-hostal-warning/10">
             <h2 class="text-sm font-bold text-hostal-warning uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="paintbrush" class="w-4 h-4"></i> Limpieza Atrasada ({{ $overdueCleaning->count() }})
             </h2>
@@ -87,7 +82,7 @@
             <div class="p-4 flex items-start justify-between gap-4 hover:bg-hostal-elevated transition-colors">
                 <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
-                        <x-badge variant="warning">WARNING</x-badge>
+                        <x-badge variant="warning">ATENCIÓN</x-badge>
                         <span class="text-hostal-muted text-xs">Módulo Habitaciones</span>
                         <span class="text-hostal-warning text-xs font-semibold">Hace {{ \Carbon\Carbon::parse($room->updated_at)->diffForHumans() }}</span>
                     </div>
@@ -106,7 +101,7 @@
     {{-- Ghost Reservations --}}
     @if(isset($ghostReservations) && $ghostReservations->count() > 0)
     <x-card noPadding class="border-hostal-danger shadow-lg shadow-hostal-danger/10">
-        <div class="p-4 border-b border-hostal-border bg-hostal-danger-soft">
+        <div class="p-4 border-b border-hostal-border bg-hostal-danger/10">
             <h2 class="text-sm font-bold text-hostal-danger uppercase tracking-wider flex items-center gap-2">
                 <i data-lucide="ghost" class="w-4 h-4"></i> Reservas "No-Show" Fantasmas ({{ $ghostReservations->count() }})
             </h2>
@@ -123,7 +118,8 @@
                     <p class="font-medium text-hostal-text text-sm">Habitación {{ $reservation->room->number ?? '—' }} — A nombre de: {{ $reservation->client_name }}</p>
                     <p class="text-hostal-muted text-xs mt-0.5">El huésped nunca se presentó. Cancele para liberar habitación en el calendario.</p>
                 </div>
-                <form action="{{ route('reservations.cancel', $reservation) }}" method="POST">
+                <form action="{{ route('reservations.cancel', $reservation) }}" method="POST"
+                      x-data @submit.prevent="$store.confirmModal.show('Se cancelará esta reserva y se liberará la habitación.', 'Cancelar Reserva', () => $el.submit())">
                     @csrf @method('DELETE')
                     <x-button type="submit" variant="danger" class="shrink-0 !text-xs !px-3 !py-1.5" icon="x">
                         Cancelar Reserva
@@ -149,11 +145,11 @@
                 <div class="flex-1">
                     <div class="flex items-center gap-2 mb-1">
                         @if($alert->severity === 'critical')
-                            <x-badge variant="danger">{{ strtoupper($alert->severity) }}</x-badge>
+                            <x-badge variant="danger">CRÍTICO</x-badge>
                         @elseif($alert->severity === 'warning')
-                            <x-badge variant="warning">{{ strtoupper($alert->severity) }}</x-badge>
+                            <x-badge variant="warning">ATENCIÓN</x-badge>
                         @else
-                            <x-badge variant="primary">{{ strtoupper($alert->severity) }}</x-badge>
+                            <x-badge variant="primary">INFO</x-badge>
                         @endif
                         <span class="text-hostal-muted text-xs">{{ $alert->module }}</span>
                         <span class="text-hostal-muted text-xs">{{ $alert->created_at->diffForHumans() }}</span>
@@ -164,7 +160,7 @@
                 <div class="flex gap-1 shrink-0">
                     <form action="{{ route('alerts.attend', $alert) }}" method="POST">
                         @csrf @method('PATCH')
-                        <button type="submit" class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-primary-soft text-hostal-primary hover:bg-hostal-elevated transition-colors" title="Atendida">
+                        <button type="submit" class="w-8 h-8 inline-flex items-center justify-center rounded-md bg-hostal-primary/10 text-hostal-primary hover:bg-hostal-elevated transition-colors" title="Atendida">
                             <i data-lucide="check" class="w-4 h-4"></i>
                         </button>
                     </form>

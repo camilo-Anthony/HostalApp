@@ -15,7 +15,7 @@
 
 @section('content')
 <div x-data="staySearch">
-<div class="mb-6 bg-hostal-surface border border-hostal-border rounded-xl p-4 shadow-sm" x-cloak>
+<x-card class="mb-6" x-cloak>
     <form action="{{ route('stays.index') }}" method="GET" class="flex flex-col sm:flex-row gap-4 items-end" @submit.prevent>
         <div class="flex-1 w-full relative">
             <label for="search" class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Buscador</label>
@@ -47,7 +47,7 @@
             </x-button>
         </div>
     </form>
-</div>
+</x-card>
 
 <div id="table-dynamic-container" x-ref="tableContainer" :class="{'opacity-50 transition-opacity': isLoading}">
 
@@ -73,7 +73,7 @@
                 <tr class="hover:bg-hostal-elevated transition-colors group">
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-2">
-                            <span class="text-base font-bold text-hostal-text drop-">{{ $stay->room_number_snapshot }}</span>
+                            <span class="text-base font-bold text-hostal-text">{{ $stay->room_number_snapshot }}</span>
                             @if($stay->stay_group_id)
                                 <x-badge variant="primary" class="!px-1 !py-0 !text-[9px] uppercase tracking-tighter">GRUPAL</x-badge>
                             @endif
@@ -133,13 +133,9 @@
                     <td class="px-5 py-3 whitespace-nowrap text-right">
                         <div class="flex items-center justify-end gap-1.5">
                             @if($stay->stay_group_id)
-                                <a href="{{ route('stays.group-show', $stay->group) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-primary/10 border border-hostal-primary/30 text-hostal-primary hover:bg-hostal-primary/20 transition-colors" title="Panel Grupal">
-                                    <i data-lucide="users" class="w-4 h-4"></i>
-                                </a>
+                                <x-button href="{{ route('stays.group-show', $stay->group) }}" variant="primary" size="icon" icon="users" title="Panel Grupal" />
                             @endif
-                            <a href="{{ route('stays.show', $stay) }}" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-text hover:bg-hostal-elevated transition-colors" title="Ver Estadía">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                            </a>
+                            <x-button href="{{ route('stays.show', $stay) }}" variant="secondary" size="icon" icon="eye" title="Ver Estadía" />
                         </div>
                     </td>
                 </tr>

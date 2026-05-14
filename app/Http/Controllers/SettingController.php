@@ -11,14 +11,23 @@ class SettingController extends Controller
 {
     public function __construct(private AuditService $audit) {}
 
+    private function ensureDefaults()
+    {
+        if (Setting::count() < 5) {
+            \Illuminate\Support\Facades\Artisan::call('db:seed', ['--class' => 'Database\Seeders\SettingSeeder']);
+        }
+    }
+
     public function business()
     {
+        $this->ensureDefaults();
         $settings = Setting::where('group', 'business')->get()->groupBy('group');
         return view('settings.business', compact('settings'));
     }
 
     public function operations()
     {
+        $this->ensureDefaults();
         $settings = Setting::where('group', 'operations')->get()->groupBy('group');
         $roomTypes = Setting::getRoomTypes();
         return view('settings.operations', compact('settings', 'roomTypes'));
@@ -78,6 +87,7 @@ class SettingController extends Controller
 
     public function integrations()
     {
+        $this->ensureDefaults();
         $settings = Setting::where('group', 'integrations')->get()->groupBy('group');
         return view('settings.integrations', compact('settings'));
     }
@@ -99,11 +109,16 @@ class SettingController extends Controller
             }
 
             $setting = Setting::where('key', $key)->first();
-            if ($setting && $setting->value !== (string)$value) {
+            
+            // Laravel convierte los strings vacíos del formulario a null automáticamente.
+            // La columna 'value' en la BD no acepta null, así que forzamos un string vacío.
+            $valToSave = $value ?? '';
+
+            if ($setting && $setting->value !== (string)$valToSave) {
                 $oldValues[$key] = $setting->value;
-                $newValues[$key] = $value;
+                $newValues[$key] = $valToSave;
                 
-                $setting->update(['value' => $value]);
+                $setting->update(['value' => $valToSave]);
             }
         }
 
@@ -150,14 +165,21 @@ class SettingController extends Controller
 
     public function generateApiToken()
     {
-        $setting = Setting::where('key', 'api.global_token')->first();
-        if ($setting) {
-            $newToken = Str::random(60);
-            $this->audit->log('api_token_regenerated', 'settings', null, ['api.global_token' => '***'], ['api.global_token' => '***']);
-            $setting->update(['value' => $newToken]);
-            return back()->with('success', 'Token API regenerado exitosamente.');
+        $admin = \App\Models\User::where('role', 'admin')->first();
+        if (!$admin) {
+            return back()->with('error', 'No hay usuarios administradores para asignar el token.');
         }
 
-        return back()->with('error', 'La clave de configuración del token no existe.');
+        $admin->tokens()->where('name', 'api-global-token')->delete();
+        $token = $admin->createToken('api-global-token')->plainTextToken;
+
+        $setting = Setting::where('key', 'api.global_token')->first();
+        if ($setting) {
+            $setting->update(['value' => 'Activo (Gestionado por Sanctum)']);
+        }
+
+        $this->audit->log('api_token_regenerated', 'settings', null, ['api.global_token' => '***'], ['api.global_token' => '***']);
+
+        return back()->with('success', 'Token API regenerado exitosamente. Cópielo AHORA, no se volverá a mostrar: ' . $token);
     }
 }

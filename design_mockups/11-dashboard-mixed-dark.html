@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostalApp — Mixed Dark Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#050505; color:#fafafa; padding:20px; }
+h1 { text-align:center; font-size:22px; margin-bottom:6px; color:#fafafa; }
+.sub { text-align:center; font-size:13px; color:#71717a; margin-bottom:24px; }
+
+.mockup-selector { display:flex; justify-content:center; gap:8px; margin-bottom:20px; position:sticky; top:0; z-index:100; background:#050505; padding:10px 0; }
+.mockup-selector button { font-family:inherit; padding:8px 20px; border-radius:8px; border:1px solid #27272a; background:#18181b; color:#a1a1aa; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.mockup-selector button.active { background:#2563eb; color:white; border-color:#2563eb; }
+.mockup-selector button:hover:not(.active) { border-color:#3f3f46; color:#fafafa; }
+
+.mockup-container { display:none; }
+.mockup-container.active { display:block; }
+
+/* SHARED UTILS */
+.nav-section { font-size:10px; color:#71717a; text-transform:uppercase; letter-spacing:1px; padding:12px 10px 4px; font-weight:600; }
+.nav-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:13px; color:#a1a1aa; cursor:pointer; margin-bottom:2px; font-weight:500; text-decoration:none; }
+.nav-item:hover { color:#fafafa; background:rgba(255,255,255,0.05); }
+.nav-item.active { background:rgba(37,99,235,0.15); color:#60a5fa; font-weight:600; border-left:3px solid #2563eb; padding-left:7px; border-radius:4px;}
+
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stat-label { font-size:10px; color:#71717a; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+.stat-value { font-size:24px; font-weight:800; }
+.stat-sub { font-size:11px; color:#a1a1aa; margin-top:2px; display:flex; align-items:center; gap:4px; }
+.trend-up { color:#22c55e; font-weight:600; }
+
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.card-title { font-size:13px; font-weight:700; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:8px; }
+
+.mini-table { width:100%; font-size:12px; border-collapse:collapse; }
+.mini-table th { text-align:left; color:#71717a; font-weight:600; padding:6px 0; border-bottom:1px solid #27272a; font-size:10px; text-transform:uppercase; }
+.mini-table td { padding:8px 0; color:#d4d4d8; border-bottom:1px solid rgba(255,255,255,0.03); }
+.badge-red { background:rgba(239,68,68,0.1); color:#ef4444; padding:3px 8px; font-size:10px; font-weight:700; border-radius:4px; border:1px solid rgba(239,68,68,0.2); }
+
+.rooms-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.room-box { padding:10px 8px; border-radius:6px; text-align:center; font-size:11px; font-weight:700; display:flex; flex-direction:column; gap:2px; }
+.room-box span { font-size:9px; font-weight:500; opacity:0.8; }
+
+.alert-bar { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:6px; background:rgba(239,68,68,0.05); border:1px solid rgba(239,68,68,0.15); margin-bottom:16px; font-size:12px; font-weight:500; color:#ef4444; }
+
+
+/* ========================================= */
+/* 1. DEEP BLACK SIDEBAR (Classic Dashboard) */
+/* ========================================= */
+#mock-deep .app { display:flex; border-radius:10px; overflow:hidden; height:540px; border:1px solid #27272a; background:#09090b; }
+#mock-deep .sidebar { width:220px; background:#000000; border-right:1px solid #18181b; display:flex; flex-direction:column; }
+#mock-deep .sidebar-header { padding:20px; border-bottom:1px solid #18181b; }
+#mock-deep .topbar { padding:16px 24px; border-bottom:1px solid #18181b; display:flex; align-items:center; justify-content:space-between; background:#09090b; }
+#mock-deep .content { flex:1; padding:24px; overflow:auto; background:#09090b; }
+#mock-deep .stat-card { background:#121214; border:1px solid #1f1f22; border-radius:8px; padding:16px; box-shadow:0 4px 12px rgba(0,0,0,0.5); }
+#mock-deep .card { background:#121214; border:1px solid #1f1f22; border-radius:8px; padding:16px; box-shadow:0 4px 12px rgba(0,0,0,0.5);  }
+
+
+/* ========================================= */
+/* 2. DUAL SIDEBAR (Pro Tool Style)          */
+/* ========================================= */
+#mock-dual .app { display:flex; border-radius:10px; overflow:hidden; height:540px; border:1px solid #27272a; background:#18181b; }
+#mock-dual .sidebar-primary { width:64px; background:#000000; display:flex; flex-direction:column; align-items:center; padding:16px 0; border-right:1px solid #18181b; z-index:2; }
+#mock-dual .sidebar-secondary { width:200px; background:#09090b; display:flex; flex-direction:column; border-right:1px solid #27272a; }
+#mock-dual .mod-icon { width:40px; height:40px; border-radius:8px; background:transparent; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:8px; cursor:pointer; opacity:0.5; transition:0.2s; }
+#mock-dual .mod-icon:hover { opacity:1; background:#18181b; }
+#mock-dual .mod-icon.active { opacity:1; background:#1d4ed8; color:white; }
+
+#mock-dual .topbar { padding:16px 24px; border-bottom:1px solid #27272a; display:flex; align-items:center; justify-content:space-between; background:#18181b; }
+#mock-dual .content { flex:1; padding:24px; overflow:auto; background:#18181b; }
+#mock-dual .stat-card { background:#09090b; border:1px solid #27272a; border-radius:8px; padding:16px; }
+#mock-dual .card { background:#09090b; border:1px solid #27272a; border-radius:8px; padding:16px; }
+
+
+/* ========================================= */
+/* 3. INVERTED FRAMED (macOS / Vercel Style) */
+/* ========================================= */
+#mock-framed .app { display:flex; height:540px; background:#000000; padding:12px; gap:12px;}
+#mock-framed .sidebar { width:220px; background:transparent; display:flex; flex-direction:column; }
+#mock-framed .main-container { flex:1; background:#09090b; border-radius:12px; border:1px solid #27272a; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.8); }
+#mock-framed .topbar { padding:16px 24px; border-bottom:1px solid #18181b; display:flex; align-items:center; justify-content:space-between; }
+#mock-framed .content { flex:1; padding:24px; overflow:auto; }
+#mock-framed .stat-card { background:#18181b; border:1px solid #27272a; border-radius:8px; padding:16px; }
+#mock-framed .card { background:#18181b; border:1px solid #27272a; border-radius:8px; padding:16px; }
+
+</style>
+</head>
+<body>
+
+<h1>Dashboard — Mixed Contrast (Dark Mode)</h1>
+<p class="sub">3 variaciones enfocadas fuertemente en el contraste entre el Sidebar y el Contenido Principal.</p>
+
+<div class="mockup-selector">
+  <button class="active" onclick="show('deep',this)">1. Deep Black Sidebar</button>
+  <button onclick="show('dual',this)">2. Dual Sidebar (Ultra Pro)</button>
+  <button onclick="show('framed',this)">3. Framed Workspace</button>
+</div>
+
+<!-- ========================================= -->
+<!-- 1. DEEP BLACK SIDEBAR -->
+<!-- ========================================= -->
+<div id="mock-deep" class="mockup-container active">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div style="display:flex;align-items:center;gap:8px;"><div style="width:28px;height:28px;background:#2563eb;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;">H</div><span style="font-weight:700;">HostalApp</span></div></div>
+    <div style="flex:1; padding:12px 8px; overflow:auto;">
+      <a class="nav-item active">📊 Dashboard</a>
+      <div class="nav-section">Recepción</div>
+      <a class="nav-item">🛏️ Habitaciones</a>
+      <a class="nav-item">👤 Estadías</a>
+      <a class="nav-item">📅 Reservas</a>
+      <div class="nav-section">Finanzas</div>
+      <a class="nav-item">💰 Caja Diaria</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><h2>Dashboard Overview</h2><div><button style="background:#2563eb;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;">+ Nuevo Check-in</button></div></div>
+    <div class="content">
+      <div class="alert-bar"><div style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></div> 2 estadías vencidas en la Hab. 204 y 301. Se requiere acción inmediata.</div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value">75%</div><div class="stat-sub"><span class="trend-up">↑ 12%</span> vs la semana pasada</div></div>
+        <div class="stat-card"><div class="stat-label">Ingresos Diarios</div><div class="stat-value">S/ 2,450</div><div class="stat-sub"><span class="trend-up">↑ S/ 320</span> hoy</div></div>
+        <div class="stat-card"><div class="stat-label">Nuevos Check-ins</div><div class="stat-value">3</div><div class="stat-sub" style="color:#f59e0b;">1 reserva pendiente hoy</div></div>
+        <div class="stat-card"><div class="stat-label">Caja Actual</div><div class="stat-value">S/ 1,400</div><div class="stat-sub">S/ 350 inicial</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Alertas Prioritarias <span class="see-all">Historial</span></div>
+          <table class="mini-table"><tr><th>Aviso</th><th>Habitación</th><th>Detalle</th></tr>
+            <tr><td><span class="badge-red">VENCIDO</span></td><td style="font-weight:600;color:white;">Hab 204</td><td>Excedió por 2 horas</td></tr>
+            <tr><td><span class="badge-red">VENCIDO</span></td><td style="font-weight:600;color:white;">Hab 301</td><td>Excedió por 30 mins</td></tr>
+          </table>
+        </div>
+        <div class="card"><div class="card-title">Mapa de Habitaciones</div>
+          <div class="rooms-mini">
+            <div class="room-box" style="background:#1e3a8a; border:1px solid #1d4ed8; color:#93c5fd;">101<span>Ocupado</span></div>
+            <div class="room-box" style="background:#064e3b; border:1px solid #16a34a; color:#86efac;">102<span>Libre</span></div>
+            <div class="room-box" style="background:#1e3a8a; border:1px solid #1d4ed8; color:#93c5fd;">103<span>Ocupado</span></div>
+            <div class="room-box" style="background:#1e3a8a; border:1px solid #1d4ed8; color:#93c5fd;">201<span>Ocupado</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#a1a1aa;"><strong>1. Deep Black Sidebar:</strong> Sidebar negro brillante (`#000000`). El área derecha principal es gris muy oscuro (`#09090b`), y las tarjetas suben un nivel lumínico (`#121214`). Es un diseño sobrio, estructurado y evita la fatiga visual. Estilo AWS / Stripe.</p>
+</div>
+
+
+<!-- ========================================= -->
+<!-- 2. DUAL SIDEBAR -->
+<!-- ========================================= -->
+<div id="mock-dual" class="mockup-container">
+<div class="app">
+  <aside class="sidebar-primary">
+    <div style="width:32px;height:32px;background:#2563eb;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:30px;">H</div>
+    <div class="mod-icon active">📊</div>
+    <div class="mod-icon">🛎️</div>
+    <div class="mod-icon">💰</div>
+    <div class="mod-icon">⚙️</div>
+  </aside>
+  <aside class="sidebar-secondary">
+    <div style="padding:16px 16px;font-weight:700;border-bottom:1px solid #27272a;height:65px;display:flex;align-items:center;">Dashboard General</div>
+    <div style="flex:1; padding:12px 8px; overflow:auto;">
+      <a class="nav-item active">Vista Resumen</a>
+      <a class="nav-item">Analítica Mensual</a>
+      <a class="nav-item">Reportes SUNAT</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><h2 style="font-size:16px;font-weight:600;">Vista Resumen</h2><div><button style="background:#2563eb;color:white;border:none;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;">+ Acción Rápida</button></div></div>
+    <div class="content">
+      <div class="alert-bar"><div style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></div> 2 estadías vencidas requieren acción en recepción.</div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value">75%</div><div class="stat-sub"><span class="trend-up">↑ 12%</span> vs ayer</div></div>
+        <div class="stat-card"><div class="stat-label">Ingresos</div><div class="stat-value">S/ 2,450</div><div class="stat-sub"><span class="trend-up">↑ S/ 320</span> hoy</div></div>
+        <div class="stat-card"><div class="stat-label">Check-ins</div><div class="stat-value">3</div><div class="stat-sub" style="color:#f59e0b;">1 pendiente</div></div>
+        <div class="stat-card"><div class="stat-label">Caja</div><div class="stat-value">Activa</div><div class="stat-sub">S/ 1,400 balance</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Próximos Check-outs</div>
+          <table class="mini-table"><tr><th>Cliente</th><th>Salida</th></tr>
+            <tr><td style="color:white;font-weight:500;">Juan Pérez (204)</td><td><span class="badge-red">Vencido</span></td></tr>
+            <tr><td style="color:#a1a1aa;">Carlos Ruiz (102)</td><td>12:00 PM</td></tr>
+          </table>
+        </div>
+        <div class="card"><div class="card-title">Habitaciones</div>
+          <div class="rooms-mini">
+            <div class="room-box" style="background:#1e3a8a; color:#93c5fd;">101<span>Ocupado</span></div>
+            <div class="room-box" style="background:#064e3b; color:#86efac;">102<span>Libre</span></div>
+            <div class="room-box" style="background:#1e3a8a; color:#93c5fd;">103<span>Ocupado</span></div>
+            <div class="room-box" style="background:#1e3a8a; color:#93c5fd;">201<span>Ocupado</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#a1a1aa;"><strong>2. Dual Sidebar:</strong> Ideal si la app tiene MUCHOS módulos. Una barra principal ultradelgada color negro puro para elegir el Módulo (Recepción, Finanzas) y un sidebar secundario gris oscuro para navegar dentro de ese módulo. Muy usado en Discord, Notion y Vercel.</p>
+</div>
+
+
+<!-- ========================================= -->
+<!-- 3. FRAMED WORKSPACE -->
+<!-- ========================================= -->
+<div id="mock-framed" class="mockup-container">
+<div class="app">
+  <aside class="sidebar">
+    <div style="padding:10px 10px 20px;"><div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:24px;background:#2563eb;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">H</div><span style="font-weight:700;font-size:14px;">HostalApp</span></div></div>
+    <div style="flex:1; padding:0 8px; overflow:auto;">
+      <a class="nav-item active" style="background:#27272a; border-left:none; padding-left:10px; border-radius:6px;">📊 Dashboard</a>
+      <div class="nav-section" style="padding-top:20px;">Operaciones</div>
+      <a class="nav-item">🛏️ Habitaciones</a>
+      <a class="nav-item">👤 Estadías</a>
+      <a class="nav-item">💰 Caja Diaria</a>
+    </div>
+  </aside>
+  <div class="main-container">
+    <div class="topbar"><h2>Panel Principal</h2><button style="background:#2563eb;color:white;border:none;padding:6px 14px;border-radius:6px;font-weight:600;cursor:pointer;font-size:12px;">+ Check-in</button></div>
+    <div class="content">
+      <div class="alert-bar"><div style="width:8px;height:8px;border-radius:50%;background:#ef4444;"></div> 2 estadías vencidas. Contactar recepción.</div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label" style="color:#a1a1aa;">Ocupación</div><div class="stat-value">75%</div></div>
+        <div class="stat-card"><div class="stat-label" style="color:#a1a1aa;">Ingresos</div><div class="stat-value">S/ 2,450</div></div>
+        <div class="stat-card"><div class="stat-label" style="color:#a1a1aa;">Check-ins</div><div class="stat-value">3</div></div>
+        <div class="stat-card"><div class="stat-label" style="color:#a1a1aa;">Reservas</div><div class="stat-value">5</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Estadías Críticas</div>
+          <table class="mini-table"><tr><th>Cliente</th><th>Estado</th></tr>
+            <tr><td style="color:white;font-weight:500;">Hab 204 (Juan P.)</td><td><span class="badge-red">Vencido (+2h)</span></td></tr>
+            <tr><td style="color:white;font-weight:500;">Hab 301 (María L.)</td><td><span class="badge-red">Vencido (+30m)</span></td></tr>
+          </table>
+        </div>
+        <div class="card"><div class="card-title">Habitaciones</div>
+          <div class="rooms-mini">
+            <div class="room-box" style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2); color:#60a5fa;">101</div>
+            <div class="room-box" style="background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.2); color:#4ade80;">102</div>
+            <div class="room-box" style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2); color:#60a5fa;">103</div>
+            <div class="room-box" style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2); color:#60a5fa;">201</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#a1a1aa;"><strong>3. Framed Workspace:</strong> El fondo total (body) es completamente negro (`#000000`). El sidebar vive directamente sobre ese fondo negro sin caja. Y el área de trabajo es un "Cuadro" gris muy oscuro (`#09090b`) con un borde gris que enmarca todo el contenido. Estilo Vercel Dashboard, muy limpio.</p>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.mockup-container').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.mockup-selector button').forEach(b => b.classList.remove('active'));
+  document.getElementById('mock-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>

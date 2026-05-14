@@ -11,7 +11,7 @@
         <x-button variant="primary" href="{{ route('stays.create') }}" icon="log-in">
             Nuevo Registro
         </x-button>
-        <x-button variant="secondary" href="{{ route('reservations.create') }}" icon="calendar-plus" class="hidden md:flex">
+        <x-button variant="accent" href="{{ route('reservations.create') }}" icon="calendar-plus" class="hidden md:flex">
             Nueva Reserva
         </x-button>
     @endif
@@ -25,9 +25,8 @@
 <!-- Metricas Principales -->
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
 
-    {{-- 1. Huéspedes Activos --}}
-    <x-stat-card label="Huéspedes Activos" value="{{ $activeStaysCount }}"
-        trend="{{ $occupancyRate }}%" trendType="{{ $occupancyRate >= 50 ? 'up' : 'down' }}">
+    {{-- 1. Huéspedes Activos (simplificado) --}}
+    <x-stat-card label="Huéspedes Activos" value="{{ $activeStaysCount }}">
         <span>{{ $roomStats['occupied'] }}/{{ $roomStats['total'] }} habitaciones</span>
     </x-stat-card>
 
@@ -44,55 +43,22 @@
         @endif
     </x-stat-card>
 
-    {{-- 3. Cobros Pendientes --}}
-    <x-stat-card label="Pendiente de Cobro" 
-        value="S/ {{ number_format($pendingBalance + $totalSettlementsToCollect, 0) }}"
-        trend="{{ $pendingBalance + $totalSettlementsToCollect > 0 ? 'Total' : '' }}" 
-        trendType="{{ $pendingBalance + $totalSettlementsToCollect > 0 ? 'down' : 'up' }}">
-        <div class="flex justify-between w-full">
-            <span class="text-hostal-muted">Inc. {{ $settlementsPending->filter(fn($s) => $s->balance() > 0)->count() }} cerradas</span>
-            @if($overdueStays->count() > 0)
-                <span class="text-hostal-warning font-semibold">⚠ {{ $overdueStays->count() }} vencidas</span>
-            @else
-                <span class="text-hostal-success">Todo al día</span>
-            @endif
-        </div>
+    {{-- 3. Cobros Pendientes (simplificado: solo activos) --}}
+    <x-stat-card label="Pendiente de Cobro" value="S/ {{ number_format($pendingBalance, 0) }}">
+        @if($overdueStays->count() > 0)
+            <span class="text-hostal-warning font-semibold">{{ $overdueStays->count() }} vencidas</span>
+        @else
+            <span class="text-hostal-success">Todo al día</span>
+        @endif
     </x-stat-card>
 
-    {{-- 4. Llegadas Hoy --}}
+    {{-- 4. Agenda del Día --}}
     <x-stat-card label="Agenda del Día" value="{{ $todayReservations + $todayExpectedCheckouts }}">
         <div class="flex justify-between w-full">
             <span class="text-hostal-success">↑{{ $todayReservations }} llegadas</span>
             <span class="text-hostal-danger">↓{{ $todayExpectedCheckouts }} salidas</span>
         </div>
     </x-stat-card>
-</div>
-
-<!-- Gráficos y RevPAR -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-    <!-- Gráfico de Ocupación -->
-    <div class="lg:col-span-2">
-        <x-card title="Ocupación Últimos 7 Días" class="h-full">
-            <div class="relative h-64 w-full">
-                <canvas id="occupancyChart"></canvas>
-            </div>
-        </x-card>
-    </div>
-
-    <!-- RevPAR -->
-    <div class="flex flex-col gap-4">
-        <x-card title="RevPAR (Ingreso por Hab.)" class="h-full flex flex-col justify-center text-center">
-            <div class="mb-4">
-                <p class="text-xs text-hostal-muted uppercase tracking-widest font-bold mb-1">Hoy</p>
-                <p class="text-3xl font-black text-hostal-primary">S/ {{ number_format($todayRevPAR, 2) }}</p>
-            </div>
-            <div class="pt-4 border-t border-hostal-border">
-                <p class="text-xs text-hostal-muted uppercase tracking-widest font-bold mb-1">Este Mes (Prom.)</p>
-                <p class="text-xl font-bold text-hostal-text">S/ {{ number_format($monthRevPAR, 2) }}</p>
-            </div>
-            <p class="text-[10px] text-hostal-muted mt-4 italic">El RevPAR mide el rendimiento financiero de cada habitación disponible en el hostal.</p>
-        </x-card>
-    </div>
 </div>
 
 <!-- Layout Principal (2 Columnas) -->
@@ -102,8 +68,8 @@
     <div class="w-full lg:w-2/3 flex flex-col gap-6">
         
         <!-- Salidas Vencidas -->
-        @if($overdueStays->count() > 0)
-        <x-card title="Salidas Vencidas ({{ $overdueStays->count() }})" noPadding class="border-hostal-danger">
+        <x-card title="Salidas Vencidas ({{ $overdueStays->count() }})" noPadding class="{{ $overdueStays->count() > 0 ? 'border-hostal-danger' : '' }}">
+            @if($overdueStays->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
                     <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
@@ -128,12 +94,16 @@
                     </tbody>
                 </table>
             </div>
+            @else
+            <div class="p-6 text-center text-hostal-muted text-sm">
+                No hay salidas vencidas.
+            </div>
+            @endif
         </x-card>
-        @endif
 
         <!-- Liquidaciones Pendientes (Post-Checkout) -->
-        @if($settlementsPending->count() > 0)
-        <x-card title="Liquidaciones Post-Salida ({{ $settlementsPending->count() }})" noPadding class="border-hostal-warning border-2 shadow-lg shadow-hostal-warning/10">
+        <x-card title="Liquidaciones Post-Salida ({{ $settlementsPending->count() }})" noPadding class="{{ $settlementsPending->count() > 0 ? 'border-hostal-warning border-2 shadow-lg shadow-hostal-warning/10' : '' }}">
+            @if($settlementsPending->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
                     <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
@@ -154,7 +124,7 @@
                                 {{ $b < 0 ? 'REEMBOLSO: S/' : 'DEUDA: S/' }} {{ number_format(abs($b), 2) }}
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <x-button variant="warning" class="!px-3 !py-1 !text-xs !bg-hostal-warning/20 !text-hostal-warning border border-hostal-warning/30 hover:!bg-hostal-warning hover:!text-white" href="{{ route('stays.show', $s) }}">Liquidar</x-button>
+                                <x-button variant="warning" class="!px-3 !py-1 !text-xs !bg-hostal-warning/20 !text-hostal-warning border border-hostal-warning/30 hover:!bg-hostal-warning hover:!text-hostal-on-warning" href="{{ route('stays.show', $s) }}">Liquidar</x-button>
                             </td>
                         </tr>
                         @endforeach
@@ -166,12 +136,16 @@
                     Cuentas de estadías cerradas pero con saldos pendientes de regularizar en caja.
                 </p>
             </div>
+            @else
+            <div class="p-6 text-center text-hostal-muted text-sm">
+                No hay liquidaciones pendientes.
+            </div>
+            @endif
         </x-card>
-        @endif
 
         <!-- Próximas Reservas -->
-        @if($upcomingReservations->count() > 0)
         <x-card title="Próximas Reservas" noPadding>
+            @if($upcomingReservations->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
                     <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
@@ -210,13 +184,75 @@
                     </tbody>
                 </table>
             </div>
+            @else
+            <div class="p-6 text-center text-hostal-muted text-sm">
+                No hay reservas próximas.
+            </div>
+            @endif
         </x-card>
-        @endif
 
     </div>
 
     <!-- COLUMNA DERECHA -->
     <div class="w-full lg:w-1/3 flex flex-col gap-6">
+
+        <!-- Atención Requerida (Centro de Control) -->
+        <x-card title="Atención Requerida">
+            @php
+                $hasAlerts = $lowStockProducts->count() > 0 || $activeAlerts->count() > 0 || $cleaningRooms->count() > 0;
+            @endphp
+            
+            @if($hasAlerts)
+                <div class="space-y-3">
+                    @if($cleaningRooms->count() > 0)
+                        <div class="flex items-start gap-3 p-3 rounded-lg border border-hostal-border bg-hostal-surface hover:bg-hostal-elevated transition-colors">
+                            <div class="pt-0.5 text-hostal-muted">
+                                <i data-lucide="spray-can" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-hostal-text">Limpieza Pendiente</h4>
+                                <p class="text-xs text-hostal-muted mt-0.5">{{ $cleaningRooms->count() }} hab. requieren confirmación de limpieza.</p>
+                                <a href="{{ route('rooms.index') }}" class="text-xs font-medium text-hostal-text hover:text-hostal-primary transition-colors mt-1.5 inline-flex items-center gap-1">Gestionar <i data-lucide="arrow-right" class="w-3 h-3"></i></a>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($lowStockProducts->count() > 0)
+                        <div class="flex items-start gap-3 p-3 rounded-lg border border-hostal-border bg-hostal-surface hover:bg-hostal-elevated transition-colors">
+                            <div class="pt-0.5 text-hostal-muted">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-hostal-text">Stock Bajo</h4>
+                                <p class="text-xs text-hostal-muted mt-0.5">{{ $lowStockProducts->count() }} productos están por agotarse (≤ 5 unds).</p>
+                                <a href="{{ route('products.index') }}" class="text-xs font-medium text-hostal-text hover:text-hostal-primary transition-colors mt-1.5 inline-flex items-center gap-1">Ver Inventario <i data-lucide="arrow-right" class="w-3 h-3"></i></a>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($activeAlerts->count() > 0)
+                        <div class="flex items-start gap-3 p-3 rounded-lg border border-hostal-border bg-hostal-surface hover:bg-hostal-elevated transition-colors">
+                            <div class="pt-0.5 text-hostal-muted">
+                                <i data-lucide="bell" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-medium text-hostal-text">Alertas del Sistema</h4>
+                                <p class="text-xs text-hostal-muted mt-0.5">Tienes {{ $activeAlerts->count() }} alertas pendientes de revisión.</p>
+                                <a href="{{ route('alerts.index') }}" class="text-xs font-medium text-hostal-text hover:text-hostal-primary transition-colors mt-1.5 inline-flex items-center gap-1">Revisar <i data-lucide="arrow-right" class="w-3 h-3"></i></a>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @else
+                <div class="flex flex-col items-center justify-center py-8 text-center">
+                    <div class="w-10 h-10 rounded-full bg-hostal-elevated flex items-center justify-center text-hostal-muted mb-3">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="text-sm font-medium text-hostal-text">Todo al día</h4>
+                    <p class="text-xs text-hostal-muted mt-1">La operación fluye con normalidad.</p>
+                </div>
+            @endif
+        </x-card>
 
         <!-- Caja Diaria Widget -->
         <x-card title="Turno de Caja">
@@ -254,8 +290,8 @@
         </x-card>
 
         <!-- Ingresos por método -->
-        @if($incomeByMethod->count() > 0)
         <x-card title="Ingresos de Hoy">
+            @if($incomeByMethod->count() > 0)
             @php
                 $methodLabels = ['cash' => 'Efectivo', 'transfer' => 'Transf.', 'digital_wallet' => 'Billetera', 'card' => 'Tarjeta'];
                 $maxIncome = $incomeByMethod->max() ?: 1;
@@ -273,74 +309,14 @@
                 </div>
                 @endforeach
             </div>
+            @else
+            <div class="py-4 text-center text-hostal-muted text-sm">
+                No hay ingresos registrados hoy.
+            </div>
+            @endif
         </x-card>
-        @endif
 
     </div>
 </div>
 
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const ctx = document.getElementById('occupancyChart');
-    if (ctx && window.Chart) {
-        const data = @json($occupancyHistory);
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: data.map(d => d.date),
-                datasets: [{
-                    label: '% de Ocupación',
-                    data: data.map(d => d.rate),
-                    borderColor: '#3b82f6',
-                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                    borderWidth: 2.5,
-                    tension: 0.4,
-                    fill: true,
-                    pointBackgroundColor: '#3b82f6',
-                    pointRadius: 4,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                        titleColor: '#fff',
-                        bodyColor: '#94a3b8',
-                        borderColor: '#334155',
-                        borderWidth: 1,
-                        padding: 10,
-                        callbacks: {
-                            label: function(context) {
-                                return context.parsed.y + '% ocupación';
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        grid: { color: 'rgba(51, 65, 85, 0.3)' },
-                        ticks: {
-                            color: '#64748b',
-                            callback: function(value) { return value + '%'; }
-                        }
-                    },
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: '#64748b' }
-                    }
-                }
-            }
-        });
-    }
-});
-</script>
-@endpush

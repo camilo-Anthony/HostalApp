@@ -16,14 +16,8 @@
 @section('content')
 {{-- Resumen --}}
 <div class="grid grid-cols-2 gap-4 mb-6">
-    <x-card class="border-hostal-success text-center flex flex-col items-center justify-center py-5 shadow-lg">
-        <p class="text-xs font-semibold text-hostal-success uppercase tracking-wider mb-2">Ventas Hoy</p>
-        <p class="text-2xl font-black text-hostal-success">S/ {{ number_format($totalToday, 2) }}</p>
-    </x-card>
-    <x-card class="border-hostal-border text-center flex flex-col items-center justify-center py-5">
-        <p class="text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-2">Total Registros</p>
-        <p class="text-2xl font-black text-hostal-text">{{ $sales->total() }}</p>
-    </x-card>
+    <x-stat-card label="Ventas Hoy" value="S/ {{ number_format($totalToday, 2) }}" class="border-hostal-success shadow-md text-hostal-success" />
+    <x-stat-card label="Total Registros" value="{{ $sales->total() }}" />
 </div>
 
 {{-- Tabla --}}
@@ -48,7 +42,7 @@
                     <td class="px-5 py-3 text-hostal-muted whitespace-nowrap">{{ $sale->created_at->format('d/m/Y H:i') }}</td>
                     <td class="px-5 py-3 text-center">
                         @if($sale->type === 'direct')
-                            <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-primary-soft text-hostal-primary uppercase">Directa</span>
+                            <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-primary/10 text-hostal-primary uppercase">Directa</span>
                         @else
                             <span class="text-2xs font-bold px-2 py-0.5 rounded bg-hostal-info-soft text-hostal-info uppercase">Cargo Hab.</span>
                         @endif

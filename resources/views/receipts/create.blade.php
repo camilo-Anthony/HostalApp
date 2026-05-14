@@ -93,7 +93,7 @@
         
         @php $balance = $expectedTotal - $totalPayments; @endphp
         @if(abs($balance) > 0.1)
-        <div class="bg-hostal-danger-soft border border-hostal-danger p-3 rounded-lg mt-5 text-left">
+        <div class="bg-hostal-danger/10 border border-hostal-danger p-3 rounded-lg mt-5 text-left">
             <p class="text-xs text-hostal-danger font-bold">
                 <i data-lucide="alert-triangle" class="w-3.5 h-3.5 inline"></i> Advertencia: El pago no coincide con el total
             </p>
@@ -107,11 +107,11 @@
         <form action="{{ route('receipts.store') }}" method="POST" class="space-y-4">
             @csrf
             @if(!$auroraConfigured)
-            <div class="bg-hostal-warning p-4 rounded-xl flex items-start gap-3 mb-6 shadow-xl border-b-4 border-black/20">
-                <i data-lucide="shield-alert" class="w-5 h-5 text-hostal-text shrink-0"></i>
+            <div class="bg-hostal-warning/15 border border-hostal-warning/40 p-4 rounded-xl flex items-start gap-3 mb-6 shadow-sm">
+                <i data-lucide="shield-alert" class="w-5 h-5 text-hostal-warning shrink-0"></i>
                 <div>
-                    <p class="text-sm font-bold text-hostal-text uppercase tracking-wide">Servicio SUNAT no disponible</p>
-                    <p class="text-xs text-hostal-text/90 mt-1 leading-relaxed">
+                    <p class="text-sm font-bold text-hostal-warning uppercase tracking-wide">Servicio SUNAT no disponible</p>
+                    <p class="text-xs text-hostal-muted mt-1 leading-relaxed">
                         El sistema no tiene configurada la conexión (API Token) con Aurora/SUNAT. 
                         <strong>Solo puede emitir Notas de Venta Internas.</strong> Las Boletas y Facturas han sido bloqueadas para proteger tu correlatividad fiscal.
                     </p>
@@ -170,7 +170,7 @@
                 </label>
                 <input type="text" name="client_name" x-model="clientName" required
                        class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-3 py-2.5 text-sm text-hostal-text focus:outline-none focus:border-hostal-primary transition-colors"
-                       :class="{'bg-hostal-success-soft border-hostal-success': docStatus === 'success'}">
+                       :class="{'bg-hostal-success/10 border-hostal-success': docStatus === 'success'}">
             </div>
 
             <div x-show="receiptType === 'factura'" x-transition x-cloak>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostalApp — Framed UI (Múltiples Vistas)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#050505; color:#fafafa; padding:20px; height:100vh; display:flex; flex-direction:column; }
+h1 { text-align:center; font-size:22px; margin-bottom:6px; color:#fafafa; }
+.sub { text-align:center; font-size:13px; color:#71717a; margin-bottom:24px; }
+
+/* UTILS */
+.nav-section { font-size:10px; color:#71717a; text-transform:uppercase; letter-spacing:1px; padding:12px 10px 4px; font-weight:600; transition: opacity 0.2s; white-space:nowrap; }
+.nav-item { display:flex; align-items:center; gap:12px; padding:8px 10px; border-radius:6px; font-size:13px; color:#a1a1aa; cursor:pointer; margin-bottom:2px; font-weight:500; text-decoration:none; white-space:nowrap; transition:all 0.2s; }
+.nav-item:hover:not(.active) { color:#fafafa; background:rgba(255,255,255,0.05); }
+.nav-item.active { background:rgba(37,99,235,0.15); color:#60a5fa; font-weight:600; border-radius:6px; position:relative; }
+.nav-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+.nav-text { opacity:1; transition:opacity 0.2s; }
+
+/* APP LAYOUT */
+.app { display:flex; flex:1; background:#000000; padding:12px; gap:12px; overflow:hidden;}
+
+/* SIDEBAR COLLAPSABLE */
+.sidebar { width:220px; background:transparent; display:flex; flex-direction:column; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); overflow-x:hidden;}
+.sidebar-header { padding:10px 10px 20px; display:flex; align-items:center; gap:12px; white-space:nowrap; }
+.sidebar-logo-icon { width:28px; height:28px; background:#2563eb; border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0; }
+.sidebar-logo-text { font-weight:700; font-size:15px; opacity:1; transition:opacity 0.2s; }
+
+.sidebar.collapsed { width:64px; }
+.sidebar.collapsed .nav-text { opacity:0; display:none; }
+.sidebar.collapsed .nav-section { opacity:0; height:0; padding:0; overflow:hidden; margin:8px 0;}
+.sidebar.collapsed .sidebar-logo-text { opacity:0; display:none; }
+.sidebar.collapsed .nav-item { justify-content:center; padding:10px 0; }
+.sidebar.collapsed .nav-icon { width:auto; font-size:18px; }
+.sidebar.collapsed .sidebar-header { justify-content:center; padding:10px 0 20px; }
+
+/* MAIN WORKSPACE */
+.main-container { flex:1; background:#09090b; border-radius:12px; border:1px solid #27272a; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.8); transition: flex 0.3s; }
+.topbar { padding:16px 24px; border-bottom:1px solid #18181b; display:flex; align-items:center; justify-content:space-between; }
+.toggle-btn { background:transparent; border:1px solid #27272a; color:#a1a1aa; border-radius:6px; padding:6px 10px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:0.2s; margin-right:12px;}
+.toggle-btn:hover { background:#18181b; color:#fafafa; }
+.content { flex:1; padding:24px; overflow:auto; position:relative; }
+
+/* VIEWS LOGIC */
+.view { display:none; animation:fadeIn 0.3s; }
+.view.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+/* SHARED UI */
+.card { background:#18181b; border:1px solid #27272a; border-radius:8px; padding:20px; }
+.card-title { font-size:14px; font-weight:700; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.05);}
+.btn-primary { background:#2563eb; color:white; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer; font-size:12px; font-family:inherit;}
+.btn-secondary { background:transparent; color:#fafafa; border:1px solid #3f3f46; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer; font-size:12px; font-family:inherit;}
+.badge { padding:4px 8px; font-size:10px; font-weight:700; border-radius:4px; text-transform:uppercase;}
+.badge-blue { background:rgba(37,99,235,0.1); color:#60a5fa; border:1px solid rgba(37,99,235,0.2); }
+.badge-green { background:rgba(34,197,94,0.1); color:#4ade80; border:1px solid rgba(34,197,94,0.2); }
+.badge-red { background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.2); }
+.badge-orange { background:rgba(245,158,11,0.1); color:#fbbf24; border:1px solid rgba(245,158,11,0.2); }
+
+/* VISTA: HABITACIONES */
+.rooms-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+.room-card { border:1px solid; border-radius:8px; padding:16px; position:relative; }
+.room-card .h-num { font-size:24px; font-weight:800; margin-bottom:4px; }
+.room-card .h-type { font-size:11px; color:#a1a1aa; margin-bottom:16px; }
+.room-card .h-status { font-size:11px; font-weight:600; }
+.rc-libre { background:rgba(34,197,94,0.03); border-color:rgba(34,197,94,0.15); }
+.rc-libre .h-num, .rc-libre .h-status { color:#4ade80; }
+.rc-ocupada { background:rgba(37,99,235,0.03); border-color:rgba(37,99,235,0.15); }
+.rc-ocupada .h-num, .rc-ocupada .h-status { color:#60a5fa; }
+.rc-limpieza { background:rgba(245,158,11,0.03); border-color:rgba(245,158,11,0.15); }
+.rc-limpieza .h-num, .rc-limpieza .h-status { color:#fbbf24; }
+
+/* VISTA: ESTADÍAS (TABLE) */
+.table-container { width:100%; border-collapse:collapse; }
+.table-container th { text-align:left; color:#71717a; font-weight:600; padding:12px; border-bottom:1px solid #27272a; font-size:11px; text-transform:uppercase; }
+.table-container td { padding:14px 12px; color:#d4d4d8; border-bottom:1px solid rgba(255,255,255,0.03); font-size:13px; }
+.search-bar { width:100%; padding:10px 16px; background:#18181b; border:1px solid #27272a; border-radius:6px; color:#fafafa; margin-bottom:16px; font-family:inherit; }
+
+/* VISTA: CAJA DIARIA */
+.split-view { display:grid; grid-template-columns:1fr 2fr; gap:20px; }
+.huge-num { font-size:40px; font-weight:800; color:#4ade80; margin:10px 0 4px; }
+
+</style>
+</head>
+<body>
+
+<h1>Interacción: Múltiples Vistas (Framed)</h1>
+<p class="sub">Haz clic en el menú lateral para navegar entre las diferentes pantallas. Todo mantiene la misma estética.</p>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo-icon">H</div>
+      <span class="sidebar-logo-text">HostalApp</span>
+    </div>
+    
+    <div style="flex:1; padding:0 8px; overflow-x:hidden; overflow-y:auto;" id="nav-links">
+      <a class="nav-item active" data-target="v-dashboard">
+        <span class="nav-icon">📊</span><span class="nav-text">Dashboard</span>
+      </a>
+      
+      <div class="nav-section">Recepción</div>
+      <a class="nav-item" data-target="v-habitaciones">
+        <span class="nav-icon">🛏️</span><span class="nav-text">Habitaciones</span>
+      </a>
+      <a class="nav-item" data-target="v-estadias">
+        <span class="nav-icon">👤</span><span class="nav-text">Estadías</span>
+      </a>
+      
+      <div class="nav-section">Finanzas</div>
+      <a class="nav-item" data-target="v-caja">
+        <span class="nav-icon">💰</span><span class="nav-text">Caja Diaria</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-container">
+    <div class="topbar">
+      <div style="display:flex; align-items:center;">
+        <button class="toggle-btn" id="toggle-btn" title="Colapsar menú">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <h2 style="font-size:16px;" id="topbar-title">Dashboard</h2>
+      </div>
+      <div id="topbar-actions">
+        <button class="btn-primary" id="topbar-btn-main">+ Nuevo Check-in</button>
+      </div>
+    </div>
+    
+    <div class="content">
+      
+      <!-- ========================================= -->
+      <!-- VISTA 1: DASHBOARD -->
+      <!-- ========================================= -->
+      <div id="v-dashboard" class="view active">
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;">
+          <div class="card" style="padding:16px"><div style="font-size:11px;color:#71717a;margin-bottom:6px;">OCUPACIÓN</div><div style="font-size:24px;font-weight:800;">75%</div></div>
+          <div class="card" style="padding:16px"><div style="font-size:11px;color:#71717a;margin-bottom:6px;">INGRESOS</div><div style="font-size:24px;font-weight:800;color:#60a5fa;">S/ 2,450</div></div>
+          <div class="card" style="padding:16px"><div style="font-size:11px;color:#71717a;margin-bottom:6px;">CHECK-INS</div><div style="font-size:24px;font-weight:800;">3</div></div>
+          <div class="card" style="padding:16px"><div style="font-size:11px;color:#71717a;margin-bottom:6px;">SALIDAS RECIENTES</div><div style="font-size:24px;font-weight:800;">1</div></div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+          <div class="card">
+            <div class="card-title">Salidas Próximas o Vencidas <span>Ver todas</span></div>
+            <table class="table-container">
+              <tr><th>Hab</th><th>Llegada</th><th>Estado</th></tr>
+              <tr><td>204</td><td>Ayer 14:00</td><td><span class="badge badge-red">VENCIDO (+2H)</span></td></tr>
+              <tr><td>301</td><td>Ayer 20:00</td><td><span class="badge badge-orange">SALE 12:00PM</span></td></tr>
+            </table>
+          </div>
+          <div class="card" style="display:flex;align-items:center;justify-content:center;color:#71717a;min-height:200px;">
+            [Gráfico de Ingresos de la Semana]
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- VISTA 2: HABITACIONES -->
+      <!-- ========================================= -->
+      <div id="v-habitaciones" class="view">
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+          <button class="btn-secondary" style="background:#18181b; color:#fafafa; border-color:#3f3f46;">Todas</button>
+          <button class="btn-secondary" style="border-color:transparent;">Disponibles (2)</button>
+          <button class="btn-secondary" style="border-color:transparent;">Ocupadas (5)</button>
+        </div>
+        <div class="rooms-grid">
+          <div class="room-card rc-ocupada"><div class="h-num">101</div><div class="h-type">Matrimonial</div><div class="h-status">OCUPADA — Carlos Ruiz</div><div style="margin-top:10px;font-size:10px;color:#71717a;">Sale mañana</div></div>
+          <div class="room-card rc-libre"><div class="h-num">102</div><div class="h-type">Simple</div><div class="h-status">DISPONIBLE</div><div style="margin-top:10px;font-size:10px;color:#71717a;">S/ 80.00 x noche</div></div>
+          <div class="room-card rc-ocupada"><div class="h-num">103</div><div class="h-type">Doble</div><div class="h-status">OCUPADA — Familia Pérez</div><div style="margin-top:10px;font-size:10px;color:#71717a;">Sale en 2 días</div></div>
+          <div class="room-card rc-ocupada"><div class="h-num">201</div><div class="h-type">Matrimonial VIP</div><div class="h-status">OCUPADA — Luis Soto</div><div style="margin-top:10px;font-size:10px;color:#71717a;">Sale hoy 12:00 PM</div></div>
+          <div class="room-card rc-limpieza"><div class="h-num">202</div><div class="h-type">Simple</div><div class="h-status">LIMPIEZA</div><div style="margin-top:10px;font-size:10px;color:#71717a;">Asignada a: Rosa</div></div>
+          <div class="room-card rc-ocupada"><div class="h-num">203</div><div class="h-type">Matrimonial</div><div class="h-status">OCUPADA — Ana Torres</div><div style="margin-top:10px;font-size:10px;color:#71717a;">Sale pasado mañana</div></div>
+        </div>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- VISTA 3: ESTADÍAS (Data Table) -->
+      <!-- ========================================= -->
+      <div id="v-estadias" class="view">
+        <input type="text" class="search-bar" placeholder="Buscar por DNI, nombre del huésped o habitación...">
+        <div class="card" style="padding:0; overflow:hidden;">
+          <table class="table-container">
+            <tr><th>Nº</th><th>Huésped</th><th>Hab.</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Estado</th></tr>
+            <tr><td>#1042</td><td style="font-weight:600;color:#fafafa;">Carlos Ruiz</td><td>101</td><td>10/04 - 15:30</td><td>13/04 - 12:00</td><td>S/ 240.00</td><td><span class="badge badge-blue">ACTIVA</span></td></tr>
+            <tr><td>#1041</td><td style="font-weight:600;color:#fafafa;">Familia Pérez</td><td>103</td><td>10/04 - 11:20</td><td>14/04 - 12:00</td><td>S/ 480.00</td><td><span class="badge badge-blue">ACTIVA</span></td></tr>
+            <tr><td>#1040</td><td style="font-weight:600;color:#fafafa;">Luis Soto</td><td>201</td><td>09/04 - 21:00</td><td>12/04 - 12:00</td><td>S/ 360.00</td><td><span class="badge badge-orange">SALE HOY</span></td></tr>
+            <tr><td>#1039</td><td style="font-weight:600;color:#fafafa;">Manuel Vega</td><td>202</td><td>08/04 - 10:15</td><td>11/04 - 12:00</td><td>S/ 160.00</td><td><span class="badge badge-green">FINALIZADA</span></td></tr>
+            <tr><td>#1038</td><td style="font-weight:600;color:#fafafa;">Ana Torres</td><td>203</td><td>07/04 - 18:40</td><td>15/04 - 12:00</td><td>S/ 720.00</td><td><span class="badge badge-blue">ACTIVA</span></td></tr>
+          </table>
+          <div style="padding:16px; text-align:center; color:#71717a; font-size:12px; border-top:1px solid #27272a;">
+            Mostrando 5 de 1,204 estadías · Página 1
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================= -->
+      <!-- VISTA 4: CAJA DIARIA -->
+      <!-- ========================================= -->
+      <div id="v-caja" class="view">
+        <div class="split-view">
+          <!-- Columna Izquierda: Summary -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card" style="text-align:center; padding:30px 20px;">
+              <h3 style="color:#a1a1aa; font-weight:600; font-size:12px; letter-spacing:1px;">BALANCE ACTUAL</h3>
+              <div class="huge-num">S/ 1,400.00</div>
+              <div style="font-size:12px; color:#71717a; margin-top:8px;">Base inicial: S/ 350.00</div>
+              <div style="margin-top:24px; display:flex; gap:10px;">
+                <button class="btn-secondary" style="flex:1;">Registrar Egreso</button>
+                <button class="btn-primary" style="flex:1; background:#ef4444;">Cerrar Caja</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Resumen por Método</div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;"><span style="color:#a1a1aa;">Efectivo</span><span style="font-weight:600;">S/ 900.00</span></div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;"><span style="color:#a1a1aa;">Yape / Plin</span><span style="font-weight:600;">S/ 350.00</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:#a1a1aa;">Tarjeta Visa</span><span style="font-weight:600;">S/ 150.00</span></div>
+            </div>
+          </div>
+          <!-- Columna Derecha: Transactions -->
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="card-title" style="margin-bottom:0; border:none;">Transacciones del Turno</div>
+            <div style="flex:1; overflow-y:auto; padding-top:10px;">
+              <table class="table-container">
+                <tr><th>Hora</th><th>Concepto</th><th>Método</th><th>Monto</th></tr>
+                <tr><td>15:30</td><td style="color:white;">Pago Estadía #1042</td><td>Tarjeta</td><td style="color:#4ade80;font-weight:600;">+ S/ 150.00</td></tr>
+                <tr><td>14:00</td><td style="color:white;">Venta Tienda (Agua)</td><td>Efectivo</td><td style="color:#4ade80;font-weight:600;">+ S/ 5.00</td></tr>
+                <tr><td>13:15</td><td style="color:white;">Compra útiles limpieza</td><td>Efectivo</td><td style="color:#ef4444;font-weight:600;">- S/ 45.00</td></tr>
+                <tr><td>11:20</td><td style="color:white;">Pago Estadía #1041</td><td>Yape</td><td style="color:#4ade80;font-weight:600;">+ S/ 350.00</td></tr>
+                <tr><td>11:00</td><td style="color:white;">Apertura de Caja</td><td>Efectivo</td><td style="color:#71717a;font-weight:600;">+ S/ 350.00</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sidebar logic
+  const sidebar = document.getElementById('sidebar');
+  const toggleBtn = document.getElementById('toggle-btn');
+  toggleBtn.addEventListener('click', () => { sidebar.classList.toggle('collapsed'); });
+
+  // Navigation logic
+  const navItems = document.querySelectorAll('#nav-links .nav-item');
+  const views = document.querySelectorAll('.view');
+  const titleEl = document.getElementById('topbar-title');
+  const btnEl = document.getElementById('topbar-btn-main');
+
+  const actionsText = {
+    'v-dashboard': '+ Nuevo Check-in',
+    'v-habitaciones': 'Nueva Reserva',
+    'v-estadias': 'Nuevo Check-in',
+    'v-caja': '+ Registrar Ingreso extra'
+  };
+
+  navItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      
+      // Update sidebar active state
+      navItems.forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+
+      // Update Topbar
+      const targetId = item.getAttribute('data-target');
+      const text = item.querySelector('.nav-text').innerText;
+      titleEl.innerText = text;
+      btnEl.innerText = actionsText[targetId];
+
+      // Switch views
+      views.forEach(v => v.classList.remove('active'));
+      document.getElementById(targetId).classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

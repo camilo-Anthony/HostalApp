@@ -18,14 +18,6 @@ class ReservationController extends Controller
      */
     public function store(Request $request)
     {
-        // Simple Token Authentication
-        $token = $request->bearerToken();
-        $expectedToken = Setting::getValue('api.global_token');
-
-        if (!$token || !hash_equals($expectedToken ?? '', $token)) {
-            return response()->json(['error' => 'Unauthorized. Invalid API Token.'], 401);
-        }
-
         $validated = $request->validate([
             'client_name' => 'required|string|max:255',
             'client_dni' => 'nullable|string|max:20',
@@ -43,14 +35,16 @@ class ReservationController extends Controller
         return \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $checkIn, $checkOut) {
             $room = Room::where('id', $validated['room_id'])->lockForUpdate()->firstOrFail();
 
-            $hasConflict = Reservation::where('room_id', $room->id)
-                ->whereIn('status', ['pending', 'confirmed', 'completed'])
-                ->where(function ($q) use ($checkIn, $checkOut) {
-                    $q->where('check_in_date', '<', $checkOut)
-                      ->where('check_out_date', '>', $checkIn);
-                })->exists();
+            // Usar AvailabilityService (SSOT) para verificar TODOS los conflictos:
+            // estadías activas + reservas vigentes + mantenimiento
+            $availability = app(\App\Services\AvailabilityService::class);
+            $isAvailable = $availability->isAvailable(
+                $room->id,
+                $checkIn->toDateString(),
+                $checkOut->toDateString()
+            );
 
-            if ($hasConflict || $room->status === 'maintenance') {
+            if (!$isAvailable) {
                 return response()->json(['error' => 'No hay disponibilidad para la habitación en las fechas indicadas.'], 422);
             }
 

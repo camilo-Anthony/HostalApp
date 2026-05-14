@@ -5,11 +5,12 @@
     
     $variants = [
         'default' => 'bg-hostal-elevated text-hostal-muted border-hostal-border',
-        'primary' => 'bg-hostal-primary text-white border-hostal-primary',
-        'success' => 'bg-hostal-success text-white border-hostal-success',
-        'danger' => 'bg-hostal-danger text-white border-hostal-danger',
-        'warning' => 'bg-hostal-warning text-white border-hostal-warning',
-        'info' => 'bg-hostal-info text-white border-hostal-info',
+        'primary' => 'bg-hostal-primary text-hostal-on-primary border-hostal-primary',
+        'accent' => 'bg-hostal-accent text-hostal-on-accent border-hostal-accent',
+        'success' => 'bg-hostal-success text-hostal-on-success border-hostal-success',
+        'danger' => 'bg-hostal-danger text-hostal-on-danger border-hostal-danger',
+        'warning' => 'bg-hostal-warning text-hostal-on-warning border-hostal-warning',
+        'info' => 'bg-hostal-info text-hostal-on-info border-hostal-info',
     ];
 
     $classes = $baseClasses . ($variants[$variant] ?? $variants['default']);

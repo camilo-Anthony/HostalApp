@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostalApp — Opciones Light Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#f4f4f5; color:#18181b; padding:20px; }
+h1 { text-align:center; font-size:22px; margin-bottom:6px; color:#18181b; }
+.sub { text-align:center; font-size:13px; color:#71717a; margin-bottom:24px; }
+
+.mockup-selector { display:flex; justify-content:center; gap:8px; margin-bottom:20px; position:sticky; top:0; z-index:100; background:#f4f4f5; padding:10px 0; }
+.mockup-selector button { font-family:inherit; padding:8px 20px; border-radius:8px; border:1px solid #e4e4e7; background:#ffffff; color:#71717a; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.mockup-selector button.active { background:#1d4ed8; color:white; border-color:#1d4ed8; }
+.mockup-selector button:hover:not(.active) { border-color:#d4d4d8; color:#18181b; }
+
+.mockup-container { display:none; }
+.mockup-container.active { display:block; }
+
+/* UTILS - LIGHT MODE */
+.nav-section { font-size:10px; color:#a1a1aa; text-transform:uppercase; letter-spacing:1px; padding:12px 10px 4px; font-weight:600; }
+.nav-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:12.5px; color:#71717a; cursor:pointer; margin-bottom:1px; font-weight:500; }
+.nav-item.active-light { background:rgba(29,78,216,0.1); color:#1d4ed8; font-weight:600; }
+.nav-dot { width:6px; height:6px; border-radius:50%; background:#16a34a; margin-left:auto; }
+
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px; }
+.stat-label { font-size:10px; color:#71717a; font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+.stat-value { font-size:24px; font-weight:800; margin-top:4px; }
+.stat-sub { font-size:10px; color:#a1a1aa; margin-top:2px; }
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.card-title { font-size:12px; font-weight:700; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+.card-title .see-all { font-size:10px; color:#1d4ed8; font-weight:500; cursor:pointer; }
+.mini-table { width:100%; font-size:11px; border-collapse:collapse; }
+.mini-table th { text-align:left; color:#71717a; font-weight:500; padding:4px 0; border-bottom:1px solid #e4e4e7; font-size:10px; }
+.mini-table td { padding:5px 0; color:#3f3f46; border-bottom:1px solid #f4f4f5; }
+
+.badge-red { background:rgba(220,38,38,0.1); color:#dc2626; padding:2px 7px; font-size:9px; font-weight:600; border-radius:6px; }
+.rooms-mini { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.room-box { padding:8px; border-radius:6px; text-align:center; font-size:10px; font-weight:600; }
+.alert-bar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:6px; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.15); margin-bottom:14px; font-size:11px; color:#dc2626; }
+.alert-bar .dot { width:6px; height:6px; border-radius:50%; background:#dc2626; flex-shrink:0;}
+
+/* ========================================= */
+/* LAYOUT 1: CONTRAST (Sidebar Dark, Main Light) */
+/* ========================================= */
+#mock-contrast .app { display:flex; border-radius:10px; overflow:hidden; height:520px; border:1px solid #e4e4e7; background:#fafafa; box-shadow:0 10px 30px rgba(0,0,0,0.05); }
+/* Sidebar en High Contrast Light suele ser OSCURO para dar ese empuje visual */
+#mock-contrast .sidebar { width:220px; background:#09090b; display:flex; flex-direction:column; color:#fafafa; border-right:1px solid #27272a;}
+#mock-contrast .sidebar-header { padding:20px; border-bottom:1px solid #18181b;}
+#mock-contrast .sidebar-logo { display:flex; align-items:center; gap:8px; }
+#mock-contrast .sidebar-logo .icon { width:28px; height:28px; background:#1d4ed8; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; color:white; }
+#mock-contrast .nav-item-dark { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:12.5px; color:#a1a1aa; cursor:pointer; margin-bottom:1px; font-weight:500; }
+#mock-contrast .nav-item-dark.active { background:#18181b; color:#fafafa; font-weight:600; }
+
+#mock-contrast .topbar { padding:16px 24px; border-bottom:1px solid #e4e4e7; display:flex; align-items:center; justify-content:space-between; background:#ffffff; }
+#mock-contrast .topbar-btn { padding:8px 16px; border-radius:6px; font-size:11px; font-weight:600; border:1px solid #e4e4e7; background:#fafafa; color:#18181b; cursor:pointer;}
+#mock-contrast .topbar-btn.primary { background:#1d4ed8; color:white; border-color:#1d4ed8; }
+#mock-contrast .content { flex:1; padding:24px; overflow:auto; background:#fafafa; }
+#mock-contrast .stat-card { background:#ffffff; border:1px solid #e4e4e7; border-radius:8px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.02);}
+#mock-contrast .card { background:#ffffff; border:1px solid #e4e4e7; border-radius:8px; padding:16px; box-shadow:0 1px 2px rgba(0,0,0,0.02);}
+
+
+/* ========================================= */
+/* LAYOUT 2: MAC-STYLE FLOATING CAJA         */
+/* ========================================= */
+#mock-floating .app { display:flex; border-radius:12px; height:520px; background:#e4e4e7; overflow:hidden; border:none; }
+#mock-floating .sidebar { width:210px; background:transparent; display:flex; flex-direction:column; padding:10px;}
+#mock-floating .sidebar-header { padding:10px; margin-bottom:10px;}
+#mock-floating .sidebar-logo { display:flex; align-items:center; gap:8px; }
+#mock-floating .sidebar-logo .icon { width:28px; height:28px; background:#1d4ed8; border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:800;}
+#mock-floating .nav-item-float { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:12.5px; color:#52525b; cursor:pointer; margin-bottom:1px; font-weight:500; }
+#mock-floating .nav-item-float.active { background:#d4d4d8; color:#18181b; font-weight:600; }
+
+#mock-floating .main-container { flex:1; padding:10px 10px 10px 0; display:flex; flex-direction:column; }
+#mock-floating .main-inner { flex:1; background:#ffffff; border-radius:10px; border:1px solid #ffffff; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.08);}
+#mock-floating .topbar { padding:16px 20px; border-bottom:1px solid #f4f4f5; display:flex; align-items:center; justify-content:space-between; }
+#mock-floating .topbar-btn { padding:6px 14px; border-radius:6px; font-size:11px; font-weight:600; border:1px solid #e4e4e7; background:#ffffff; color:#18181b;}
+#mock-floating .topbar-btn.primary { background:#1d4ed8; color:white; border-color:#1d4ed8; }
+#mock-floating .content { flex:1; padding:20px; overflow:auto;}
+#mock-floating .stat-card { background:#f4f4f5; border:1px solid #e4e4e7; border-radius:8px; padding:16px; }
+#mock-floating .card { background:#f4f4f5; border:1px solid #e4e4e7; border-radius:8px; padding:16px; }
+
+
+/* ========================================= */
+/* LAYOUT 3: MODERN GLASSMORPHISM LIGHT      */
+/* ========================================= */
+#mock-glass .app { position:relative; display:flex; border-radius:12px; overflow:hidden; height:520px; background:#f0f4f8; border:1px solid #e0e7ff;}
+/* Blobs de fondo para efecto glass en Light Mode */
+#mock-glass .app::before { content:''; position:absolute; top:-50px; left:-50px; width:300px; height:300px; background:#60a5fa; filter:blur(100px); opacity:0.3; z-index:0; border-radius:50%; pointer-events:none;}
+#mock-glass .app::after { content:''; position:absolute; bottom:-100px; right:-50px; width:400px; height:400px; background:#a78bfa; filter:blur(120px); opacity:0.2; z-index:0; border-radius:50%; pointer-events:none;}
+
+#mock-glass .sidebar { position:relative; z-index:1; width:220px; background:rgba(255,255,255,0.6); backdrop-filter:blur(15px); border-right:1px solid rgba(255,255,255,0.8); display:flex; flex-direction:column; }
+#mock-glass .sidebar-header { padding:20px; }
+#mock-glass .sidebar-logo .icon { width:28px; height:28px; background:linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:800;}
+#mock-glass .nav-item-glass { display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:6px; font-size:12.5px; color:#52525b; cursor:pointer; margin-bottom:1px; font-weight:500; }
+#mock-glass .nav-item-glass.active { background:rgba(255,255,255,0.8); color:#1d4ed8; position:relative; font-weight:600; box-shadow:0 2px 5px rgba(0,0,0,0.02);}
+#mock-glass .nav-item-glass.active::before { content:''; position:absolute; left:-10px; top:10%; height:80%; width:3px; background:#3b82f6; border-radius:3px; }
+
+#mock-glass .main { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; background:transparent;}
+#mock-glass .topbar { padding:20px 24px; display:flex; align-items:center; justify-content:space-between; }
+#mock-glass .topbar-btn { padding:8px 16px; border-radius:8px; font-size:11px; font-weight:600; border:1px solid rgba(255,255,255,0.8); background:rgba(255,255,255,0.5); color:#18181b; backdrop-filter:blur(10px);}
+#mock-glass .topbar-btn.primary { background:linear-gradient(135deg, #3b82f6, #1d4ed8); color:white; border:none; box-shadow:0 4px 10px rgba(29,78,216,0.2);}
+#mock-glass .content { flex:1; padding:0 24px 24px; overflow:auto;}
+#mock-glass .stat-card { background:rgba(255,255,255,0.7); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.9); border-radius:10px; padding:16px; box-shadow:0 4px 24px rgba(0,0,0,0.03);}
+#mock-glass .card { background:rgba(255,255,255,0.7); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.9); border-radius:10px; padding:16px; box-shadow:0 4px 24px rgba(0,0,0,0.03);}
+
+</style>
+</head>
+<body>
+
+<h1>Dashboard — Opciones Light Mode</h1>
+<p class="sub">Aquí tienes las mismas 3 estructuras, pero configuradas para Light Mode.</p>
+
+<div class="mockup-selector">
+  <button class="active" onclick="show('contrast',this)">1. Mixed Contrast (Dark/Light)</button>
+  <button onclick="show('floating',this)">2. Mac-Style Floating</button>
+  <button onclick="show('glass',this)">3. Modern Glassmorphism</button>
+</div>
+
+<!-- ========================================= -->
+<!-- 1. MIXED CONTRAST -->
+<!-- ========================================= -->
+<div id="mock-contrast" class="mockup-container active">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><div class="icon">H</div><span>HostalApp</span></div></div>
+    <div style="flex:1; padding:8px; overflow:auto;">
+      <a class="nav-item-dark active">📊 Dashboard</a>
+      <div class="nav-section" style="color:#52525b;">Recepción</div>
+      <a class="nav-item-dark">🛏️ Habitaciones</a>
+      <a class="nav-item-dark">👤 Estadías</a>
+      <a class="nav-item-dark">📅 Reservas</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><h2>Dashboard</h2><div class="topbar-actions"><button class="topbar-btn">Historial</button><button class="topbar-btn primary">+ Check-in</button></div></div>
+    <div class="content">
+      <div class="alert-bar"><span class="dot"></span> 2 estadías vencidas requieren atención</div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value" style="color:#16a34a;">75%</div><div class="stat-sub">6 de 8 habitaciones</div></div>
+        <div class="stat-card"><div class="stat-label">Ingresos Hoy</div><div class="stat-value" style="color:#1d4ed8;">S/ 2,450</div><div class="stat-sub">+12% vs ayer</div></div>
+        <div class="stat-card"><div class="stat-label">Check-ins Hoy</div><div class="stat-value">3</div><div class="stat-sub">1 pendiente</div></div>
+        <div class="stat-card"><div class="stat-label">Reservas</div><div class="stat-value" style="color:#d97706;">5</div><div class="stat-sub">2 para hoy</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Estadías Vencidas <span class="see-all">Ver todas →</span></div>
+          <table class="mini-table"><tr><th>Hab.</th><th>Huésped</th><th>Estado</th></tr>
+            <tr><td>204</td><td>Juan Pérez</td><td><span class="badge-red">VENCIDA</span></td></tr>
+            <tr><td>301</td><td>María López</td><td><span class="badge-red">VENCIDA</span></td></tr>
+          </table>
+        </div>
+        <div class="card"><div class="card-title">Habitaciones</div>
+          <div class="rooms-mini">
+            <div class="room-box" style="background:#1d4ed8; color:white;">101</div><div class="room-box" style="background:#16a34a; color:white;">102</div>
+            <div class="room-box" style="background:#1d4ed8; color:white;">103</div><div class="room-box" style="background:#1d4ed8; color:white;">201</div>
+            <div class="room-box" style="background:#d97706; color:white;">202</div><div class="room-box" style="background:#1d4ed8; color:white;">203</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#52525b;"><strong>Mixed Contrast:</strong> El Modo Claro con Sidebar Oscuro es probablemente el diseño más usado en el mundo B2B (estilo Slack o Linear). Brinda separación visual inmediata sin cansar la vista en el área de trabajo.</p>
+</div>
+
+
+<!-- ========================================= -->
+<!-- 2. MAC-STYLE FLOATING -->
+<!-- ========================================= -->
+<div id="mock-floating" class="mockup-container">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><div class="icon">H</div><span>HostalApp</span></div></div>
+    <div style="flex:1; padding:8px; overflow:auto;">
+      <a class="nav-item-float active">📊 Dashboard</a>
+      <div class="nav-section">Recepción</div>
+      <a class="nav-item-float">🛏️ Habitaciones</a>
+      <a class="nav-item-float">👤 Estadías</a>
+      <a class="nav-item-float">📅 Reservas</a>
+    </div>
+  </aside>
+  <div class="main-container">
+    <div class="main-inner">
+      <div class="topbar"><h2>Dashboard</h2><div class="topbar-actions"><button class="topbar-btn">Historial</button><button class="topbar-btn primary">+ Check-in</button></div></div>
+      <div class="content">
+        <div class="alert-bar"><span class="dot"></span> 2 estadías vencidas requieren atención</div>
+        <div class="stats">
+          <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value" style="color:#16a34a;">75%</div><div class="stat-sub">6 de 8 habitaciones</div></div>
+          <div class="stat-card"><div class="stat-label">Ingresos Hoy</div><div class="stat-value" style="color:#1d4ed8;">S/ 2,450</div><div class="stat-sub">+12% vs ayer</div></div>
+          <div class="stat-card"><div class="stat-label">Check-ins Hoy</div><div class="stat-value">3</div><div class="stat-sub">1 pendiente</div></div>
+          <div class="stat-card"><div class="stat-label">Reservas</div><div class="stat-value" style="color:#d97706;">5</div><div class="stat-sub">2 para hoy</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title">Estadías Vencidas <span class="see-all">Ver todas →</span></div>
+            <table class="mini-table"><tr><th>Hab.</th><th>Huésped</th><th>Estado</th></tr>
+              <tr><td>204</td><td>Juan Pérez</td><td><span class="badge-red">VENCIDA</span></td></tr>
+              <tr><td>301</td><td>María López</td><td><span class="badge-red">VENCIDA</span></td></tr>
+            </table>
+          </div>
+          <div class="card"><div class="card-title">Habitaciones</div>
+            <div class="rooms-mini">
+              <div class="room-box" style="background:rgba(29,78,216,0.1); color:#1d4ed8;">101</div>
+              <div class="room-box" style="background:rgba(22,163,74,0.1); color:#16a34a;">102</div>
+              <div class="room-box" style="background:rgba(29,78,216,0.1); color:#1d4ed8;">103</div>
+              <div class="room-box" style="background:rgba(29,78,216,0.1); color:#1d4ed8;">201</div>
+              <div class="room-box" style="background:rgba(217,119,6,0.1); color:#d97706;">202</div>
+              <div class="room-box" style="background:rgba(29,78,216,0.1); color:#1d4ed8;">203</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#52525b;"><strong>Mac-Style Floating:</strong> Todo el fondo es un gris muy claro (`#e4e4e7`) y el área principal es una gran "tarjeta blanca" flotando encima. Minimalista, limpio, muy aireado.</p>
+</div>
+
+
+<!-- ========================================= -->
+<!-- 3. GLASSMORPHISM -->
+<!-- ========================================= -->
+<div id="mock-glass" class="mockup-container">
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo"><div class="icon">H</div><span>HostalApp</span></div></div>
+    <div style="flex:1; padding:8px 16px; overflow:auto;">
+      <a class="nav-item-glass active">📊 Dashboard</a>
+      <div class="nav-section">Recepción</div>
+      <a class="nav-item-glass">🛏️ Habitaciones</a>
+      <a class="nav-item-glass">👤 Estadías</a>
+      <a class="nav-item-glass">📅 Reservas</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar"><h2>Dashboard</h2><div class="topbar-actions"><button class="topbar-btn">Historial</button><button class="topbar-btn primary">+ Check-in</button></div></div>
+    <div class="content">
+      <div class="alert-bar" style="background:rgba(220,38,38,0.05); backdrop-filter:blur(5px); border:1px solid rgba(220,38,38,0.2);"><span class="dot"></span> 2 estadías vencidas requieren atención</div>
+      <div class="stats">
+        <div class="stat-card"><div class="stat-label">Ocupación</div><div class="stat-value" style="color:#16a34a;">75%</div><div class="stat-sub">6 de 8 habitaciones</div></div>
+        <div class="stat-card"><div class="stat-label">Ingresos Hoy</div><div class="stat-value" style="color:#1d4ed8;">S/ 2,450</div><div class="stat-sub">+12% vs ayer</div></div>
+        <div class="stat-card"><div class="stat-label">Check-ins Hoy</div><div class="stat-value">3</div><div class="stat-sub">1 pendiente</div></div>
+        <div class="stat-card"><div class="stat-label">Reservas</div><div class="stat-value" style="color:#d97706;">5</div><div class="stat-sub">2 para hoy</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-title">Estadías Vencidas <span class="see-all">Ver todas →</span></div>
+          <table class="mini-table"><tr><th>Hab.</th><th>Huésped</th><th>Estado</th></tr>
+            <tr><td>204</td><td>Juan Pérez</td><td><span class="badge-red">VENCIDA</span></td></tr>
+            <tr><td>301</td><td>María López</td><td><span class="badge-red">VENCIDA</span></td></tr>
+          </table>
+        </div>
+        <div class="card"><div class="card-title">Habitaciones</div>
+          <div class="rooms-mini">
+            <div class="room-box" style="background:rgba(29,78,216,0.1); border:1px solid rgba(29,78,216,0.2); color:#1d4ed8;">101</div><div class="room-box" style="background:rgba(22,163,74,0.1); border:1px solid rgba(22,163,74,0.2); color:#16a34a;">102</div>
+            <div class="room-box" style="background:rgba(29,78,216,0.1); border:1px solid rgba(29,78,216,0.2); color:#1d4ed8;">103</div><div class="room-box" style="background:rgba(29,78,216,0.1); border:1px solid rgba(29,78,216,0.2); color:#1d4ed8;">201</div>
+            <div class="room-box" style="background:rgba(217,119,6,0.1); border:1px solid rgba(217,119,6,0.2); color:#d97706;">202</div><div class="room-box" style="background:rgba(29,78,216,0.1); border:1px solid rgba(29,78,216,0.2); color:#1d4ed8;">203</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p style="margin-top:16px; font-size:13px; color:#52525b;"><strong>Modern Glassmorphism (Light):</strong> Cartas blancas semitransparentes (blur) sobre un fondo ligeramente azulado/celeste con halos de luz. Da una apariencia extremadamente premium y delicada, como aplicación de Apple o macOS reciente.</p>
+</div>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.mockup-container').forEach(m => m.classList.remove('active'));
+  document.querySelectorAll('.mockup-selector button').forEach(b => b.classList.remove('active'));
+  document.getElementById('mock-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>

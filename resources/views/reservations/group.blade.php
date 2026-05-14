@@ -23,7 +23,7 @@
             <div class="p-6 border-b border-hostal-border flex justify-between items-center bg-hostal-bg">
                 <div class="flex items-center gap-4">
                     <div class="w-12 h-12 bg-hostal-info border border-hostal-info rounded-xl flex items-center justify-center">
-                        <i data-lucide="calendar-check" class="w-6 h-6 text-hostal-text"></i>
+                        <i data-lucide="calendar-check" class="w-6 h-6 text-hostal-on-info"></i>
                     </div>
                     <div>
                         <h2 class="text-xl font-bold text-hostal-text">{{ $titular?->client_name ?? 'Grupo' }}</h2>
@@ -97,7 +97,7 @@
                             <td class="px-5 py-4 text-hostal-muted {{ $res->check_in_date->isToday() ? '!text-hostal-success font-bold' : '' }}">
                                 {{ $res->check_in_date->format('d/m/Y') }}
                                 @if($res->check_in_date->isToday())
-                                    <span class="text-2xs uppercase bg-hostal-success-soft text-hostal-success px-1 py-0.5 rounded ml-1">Hoy</span>
+                                    <span class="text-2xs uppercase bg-hostal-success/10 text-hostal-success px-1 py-0.5 rounded ml-1">Hoy</span>
                                 @endif
                             </td>
                             <td class="px-5 py-4 text-hostal-muted">{{ $res->check_out_date->format('d/m/Y') }}</td>
@@ -111,7 +111,7 @@
                                 <x-badge variant="{{ $badgeMap[$res->status] ?? 'secondary' }}">{{ $labelMap[$res->status] ?? ucfirst($res->status) }}</x-badge>
                             </td>
                             <td class="px-5 py-4 text-right">
-                                <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center px-3 py-1.5 bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-white hover:bg-hostal-primary rounded-md text-xs font-medium transition-colors">
+                                <a href="{{ route('reservations.show', $res) }}" class="inline-flex items-center justify-center px-3 py-1.5 bg-hostal-surface border border-hostal-border text-hostal-muted hover:text-hostal-on-primary hover:bg-hostal-primary rounded-md text-xs font-medium transition-colors">
                                     Ver Detalle
                                 </a>
                             </td>

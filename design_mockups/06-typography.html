@@ -1,0 +1,132 @@
+<h2>Tipografía — HostalApp</h2>
+<p class="subtitle">¿Qué fuente principal quieres? Haz clic en la que mejor se vea.</p>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+.font-preview {
+  background: #18181b;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-top: 12px;
+  border: 1px solid #27272a;
+}
+.font-preview .title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #fafafa;
+  margin-bottom: 4px;
+}
+.font-preview .subtitle-text {
+  font-size: 14px;
+  font-weight: 400;
+  color: #71717a;
+  margin-bottom: 10px;
+}
+.font-preview .body-text {
+  font-size: 13px;
+  color: #a1a1aa;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.font-preview .numbers {
+  font-size: 28px;
+  font-weight: 700;
+  color: #2563eb;
+}
+.font-preview .numbers small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #71717a;
+}
+.font-preview .btn-demo {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.font-preview .badge-demo {
+  display: inline-block;
+  background: rgba(34,197,94,0.15);
+  color: #4ade80;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+</style>
+
+<div class="options">
+
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Inter</h3>
+      <p>La más popular para dashboards. Usada por Linear, Vercel, GitHub. Máxima legibilidad en pantalla, diseñada específicamente para UI.</p>
+      <div class="font-preview" style="font-family:'Inter',sans-serif;">
+        <div class="title">Dashboard — Resumen Diario</div>
+        <div class="subtitle-text">Lunes 12 de Abril, 2026 · Turno Mañana</div>
+        <div class="body-text">Habitación 204 — Juan Pérez García · Check-in hoy 14:00</div>
+        <div class="numbers">S/ 2,450.00 <small>ingresos hoy</small> <span class="badge-demo">DISPONIBLE</span></div>
+        <div><span class="btn-demo">Nuevo Check-in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>DM Sans</h3>
+      <p>Geométrica y friendly. Más redondeada que Inter, transmite calidez. Usada por apps consumer premium. Buenos números.</p>
+      <div class="font-preview" style="font-family:'DM Sans',sans-serif;">
+        <div class="title">Dashboard — Resumen Diario</div>
+        <div class="subtitle-text">Lunes 12 de Abril, 2026 · Turno Mañana</div>
+        <div class="body-text">Habitación 204 — Juan Pérez García · Check-in hoy 14:00</div>
+        <div class="numbers">S/ 2,450.00 <small>ingresos hoy</small> <span class="badge-demo">DISPONIBLE</span></div>
+        <div><span class="btn-demo">Nuevo Check-in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Plus Jakarta Sans</h3>
+      <p>Moderna con personalidad. Más expresiva que Inter, ideal para apps premium. Excelente balance entre profesional y friendly.</p>
+      <div class="font-preview" style="font-family:'Plus Jakarta Sans',sans-serif;">
+        <div class="title">Dashboard — Resumen Diario</div>
+        <div class="subtitle-text">Lunes 12 de Abril, 2026 · Turno Mañana</div>
+        <div class="body-text">Habitación 204 — Juan Pérez García · Check-in hoy 14:00</div>
+        <div class="numbers">S/ 2,450.00 <small>ingresos hoy</small> <span class="badge-demo">DISPONIBLE</span></div>
+        <div><span class="btn-demo">Nuevo Check-in</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>Outfit</h3>
+      <p>Geométrica y clean. Más bold y contemporánea. Excelente para headings grandes y números financieros.</p>
+      <div class="font-preview" style="font-family:'Outfit',sans-serif;">
+        <div class="title">Dashboard — Resumen Diario</div>
+        <div class="subtitle-text">Lunes 12 de Abril, 2026 · Turno Mañana</div>
+        <div class="body-text">Habitación 204 — Juan Pérez García · Check-in hoy 14:00</div>
+        <div class="numbers">S/ 2,450.00 <small>ingresos hoy</small> <span class="badge-demo">DISPONIBLE</span></div>
+        <div><span class="btn-demo">Nuevo Check-in</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="section" style="margin-top:20px; padding:14px; background:rgba(99,102,241,0.08); border-radius:8px;">
+  <p style="margin:0; font-size:13px; color:#94a3b8;">
+    💡 <strong>Mi recomendación:</strong> <strong>A (Inter)</strong> — es la fuente #1 para dashboards operativos. Está diseñada pixel por pixel para UI en pantalla. Si quieres algo con más personalidad, <strong>C (Plus Jakarta Sans)</strong> es la mejor alternativa.
+  </p>
+</div>

@@ -33,6 +33,7 @@ class AlertController extends Controller
             
         // Liquidaciones pendientes (Estadías finalizadas donde el balance no es exactamente cero)
         $settlementsPending = \App\Models\Stay::where('status', 'finished')
+            ->with('cashMovements', 'sales')
             ->get()
             ->filter(fn($stay) => round($stay->balance(), 2) !== 0.00)
             ->values();

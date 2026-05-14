@@ -4,7 +4,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Models\Stay;
-use App\Services\AlertService;
 
 class CheckLateCheckouts extends Command
 {

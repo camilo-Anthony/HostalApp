@@ -52,12 +52,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-bg rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8">
             <button type="button" @click="type = 'direct'"
                     class="flex-1 py-2 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="type === 'direct' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="type === 'direct' ? 'bg-hostal-primary text-hostal-on-primary' : 'text-hostal-muted hover:text-hostal-text'">
                 💵 Venta Directa
             </button>
             <button type="button" @click="type = 'room_charge'"
                     class="flex-1 py-2 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="type === 'room_charge' ? 'bg-hostal-primary text-white' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="type === 'room_charge' ? 'bg-hostal-primary text-hostal-on-primary' : 'text-hostal-muted hover:text-hostal-text'">
                 Cargo a Habitación
             </button>
         </div>
@@ -103,18 +103,15 @@
                                     <span class="text-sm font-bold text-hostal-text" x-text="'S/ ' + subtotal(item).toFixed(2)"></span>
                                 </div>
                                 <div class="pt-4">
-                                    <button type="button" @click="removeItem(index)"
-                                            class="w-8 h-8 flex items-center justify-center text-hostal-muted hover:text-hostal-danger transition-colors"
-                                            :class="items.length <= 1 ? 'opacity-30 cursor-not-allowed' : ''" :disabled="items.length <= 1">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
+                                    <x-button type="button" @click="removeItem(index)" variant="ghost" size="icon" icon="trash-2" 
+                                              ::disabled="items.length <= 1" class="hover:text-hostal-danger" />
                                 </div>
                             </div>
                         </template>
 
-                        <button type="button" @click="addItem()" class="w-full py-2.5 border border-dashed border-hostal-border rounded-lg text-hostal-muted text-xs font-semibold uppercase tracking-wider hover:text-hostal-text hover:border-hostal-primary transition-colors">
-                            <i data-lucide="plus" class="w-3.5 h-3.5 inline mr-1"></i> Agregar Producto
-                        </button>
+                        <x-button type="button" @click="addItem()" variant="secondary" class="w-full border-dashed" icon="plus">
+                            Agregar Producto
+                        </x-button>
                     </div>
                 </x-card>
             </div>
@@ -161,7 +158,7 @@
                 </div>
 
                 {{-- Total y Submit --}}
-                <x-card noPadding class="border-hostal-primary bg-hostal-primary-soft">
+                <x-card noPadding>
                     <div class="p-5 border-b border-hostal-border">
                         <h3 class="text-xs font-bold text-hostal-primary uppercase tracking-wider">Resumen de Venta</h3>
                     </div>

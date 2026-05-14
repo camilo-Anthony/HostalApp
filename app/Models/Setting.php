@@ -27,24 +27,24 @@ class Setting extends Model
     /**
      * Set a setting value by key.
      */
-    public static function setValue(string $key, mixed $value): void
+    public static function setValue(string $key, mixed $value, string $group = 'operations'): void
     {
-        $setting = static::where('key', $key)->first();
-        if ($setting) {
-            $setting->update(['value' => is_array($value) ? json_encode($value) : (string) $value]);
-        }
+        $valToSave = is_array($value) ? json_encode($value) : (string) $value;
+        
+        static::updateOrCreate(
+            ['key' => $key],
+            [
+                'value' => $valToSave,
+                'type' => is_array($value) ? 'json' : 'string',
+                'group' => $group, // Grupo por defecto
+            ]
+        );
     }
 
     /**
      * Tipos de habitación por defecto (fallback si no hay configuración en BD).
      */
-    public const DEFAULT_ROOM_TYPES = [
-        'single' => 'Simple',
-        'double' => 'Doble',
-        'matrimonial' => 'Matrimonial',
-        'suite' => 'Suite',
-        'dormitory' => 'Dormitorio',
-    ];
+    public const DEFAULT_ROOM_TYPES = [];
 
     /**
      * Obtener tipos de habitación configurados por el hotel.

@@ -27,9 +27,7 @@
             individualPrice: '{{ old('price_per_night', $selectedRoom ? $selectedRoom->price_per_night : '') }}',
             paymentAmount: '{{ old('payment_amount') }}',
             
-            init() {
-                this.recalcNights();
-            },
+            
             
             /** Consulta al backend las noches operativas (SSOT en PHP) */
             async recalcNights() {
@@ -127,6 +125,7 @@
             },
             
             init() {
+                this.recalcNights();
                 @if(old('rooms'))
                     @foreach(old('rooms') as $rData)
                         @php $rModel = \App\Models\Room::find($rData['id']) @endphp
@@ -159,12 +158,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-bg rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8">
             <button type="button" @click="mode = 'individual'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'individual' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="mode === 'individual' ? 'bg-hostal-primary text-hostal-on-primary ' : 'text-hostal-muted hover:text-hostal-text'">
                 Individual
             </button>
             <button type="button" @click="mode = 'group'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'group' ? 'bg-hostal-primary text-white ' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="mode === 'group' ? 'bg-hostal-primary text-hostal-on-primary ' : 'text-hostal-muted hover:text-hostal-text'">
                 Grupal (Varias Hab.)
             </button>
         </div>
@@ -334,7 +333,7 @@
                             <label for="guest_name" class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Nombre / Razón Social</label>
                             <input type="text" id="guest_name" name="guest_name" x-model="guestName" required
                                    class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-4 py-2.5 text-hostal-text focus:outline-none focus:ring-2 focus:ring-hostal-primary/50 transition-colors"
-                                   :class="{'bg-hostal-success-soft border-hostal-success': docStatus === 'success'}">
+                                   :class="{'bg-hostal-success/10 border-hostal-success': docStatus === 'success'}">
                         </div>
 
                         <div>

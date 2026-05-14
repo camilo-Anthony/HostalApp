@@ -103,7 +103,7 @@ class Stay extends Model
     public function totalPaid(): float
     {
         $incomes = (float) $this->cashMovements->where('type', 'income')->sum('amount');
-        $refunds = (float) $this->cashMovements->where('type', 'expense')->sum('amount');
+        $refunds = (float) $this->cashMovements->where('type', 'expense')->where('category', 'refund')->sum('amount');
         return $incomes - $refunds;
     }
 

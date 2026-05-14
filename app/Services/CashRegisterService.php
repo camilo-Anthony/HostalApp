@@ -176,11 +176,6 @@ class CashRegisterService
 
                 $amountToApply = min($remainingPayment, $balance);
 
-                // Si es la última entidad y aún sobra dinero, lo asignamos todo a ella (overpayment)
-                if ($payable->id === $payables->last()->id && $remainingPayment > 0) {
-                    $amountToApply = $remainingPayment;
-                }
-
                 $this->registerIncome(
                     $payable,
                     $amountToApply,
@@ -192,14 +187,10 @@ class CashRegisterService
                 $remainingPayment -= $amountToApply;
             }
 
-            // Si todas estaban pagadas y aún sobra dinero, forzar excedente a la primera
-            if ($remainingPayment > 0 && $payables->isNotEmpty()) {
-                $this->registerIncome(
-                    $payables->first(),
-                    $remainingPayment,
-                    $method,
-                    $reference,
-                    $notes . ' (Excedente)'
+            // Protección: si sobra dinero, es un error de validación del llamador
+            if ($remainingPayment > 0.009) {
+                throw new BusinessException(
+                    'Error de distribución: S/ ' . number_format($remainingPayment, 2) . ' no pudieron ser asignados. Verifique que el monto no supere la deuda total.'
                 );
             }
         });

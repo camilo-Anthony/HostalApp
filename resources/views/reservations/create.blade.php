@@ -165,12 +165,12 @@
         <div class="flex gap-2 p-1.5 bg-hostal-surface rounded-lg w-full max-w-sm mx-auto border border-hostal-border mb-8 shadow-inner">
             <button type="button" @click="mode = 'individual'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'individual' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="mode === 'individual' ? 'bg-hostal-primary text-hostal-on-primary shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
                 Reserva Individual
             </button>
             <button type="button" @click="mode = 'group'" 
                     class="flex-1 py-1.5 text-xs font-semibold rounded-md transition-all duration-300"
-                    :class="mode === 'group' ? 'bg-hostal-primary text-white shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
+                    :class="mode === 'group' ? 'bg-hostal-primary text-hostal-on-primary shadow-sm' : 'text-hostal-muted hover:text-hostal-text'">
                 Reserva Grupal
             </button>
         </div>
@@ -342,7 +342,7 @@
                             <label for="client_name" class="block text-xs font-semibold text-hostal-muted uppercase tracking-wider mb-1.5">Nombre / Razón Social <span class="text-hostal-danger">*</span></label>
                             <input type="text" id="client_name" name="client_name" x-model="clientName" required
                                    class="w-full bg-hostal-bg border border-hostal-border rounded-lg px-4 py-2.5 text-hostal-text focus:outline-none focus:ring-2 focus:ring-hostal-primary transition-all font-medium"
-                                   :class="{'bg-hostal-success-soft border-hostal-success': docStatus === 'success'}">
+                                   :class="{'bg-hostal-success/10 border-hostal-success': docStatus === 'success'}">
                         </div>
 
                         <div>

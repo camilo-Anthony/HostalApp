@@ -108,7 +108,7 @@
         background: var(--color-hostal-surface);
     }
     .cal-day-header.today {
-        background: var(--color-hostal-primary-soft);
+        background: color-mix(in srgb, var(--primary) 15%, transparent);
         border-bottom: 2px solid var(--color-hostal-primary);
         color: var(--color-hostal-accent);
     }
@@ -123,13 +123,13 @@
         padding: 4px;
     }
     .cal-cell.today {
-        background: var(--color-hostal-primary-soft);
+        background: color-mix(in srgb, var(--primary) 15%, transparent);
         opacity: 0.6;
     }
     .cal-occupied {
         width: 100%;
         height: 100%;
-        background: var(--color-hostal-danger-soft);
+        background: color-mix(in srgb, var(--danger) 15%, transparent);
         border-left: 4px solid var(--color-hostal-danger);
         border-radius: 4px;
         position: relative;

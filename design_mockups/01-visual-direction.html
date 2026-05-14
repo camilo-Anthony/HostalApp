@@ -1,0 +1,54 @@
+<h2>Dirección Visual para HostalApp</h2>
+<p class="subtitle">¿Qué estilo general quieres para la interfaz? Haz clic en la opción que más te guste.</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>🌙 Dark Mode Premium</h3>
+      <p>Fondo oscuro como base principal (como Discord, Spotify). Contraste alto, acentos de color vibrantes. Transmite profesionalismo y modernidad. Ideal para uso prolongado — menos fatiga visual en turnos de noche.</p>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#0f172a;border:1px solid #334155;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#1e293b;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#6366f1;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#22d3ee;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#10b981;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>☀️ Light Mode Limpio</h3>
+      <p>Fondo blanco/gris claro como base (como Notion, Linear). Limpio, abierto, profesional. Excelente legibilidad en ambientes luminosos. Sensación de orden y claridad para la recepción del hostal.</p>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#ffffff;border:1px solid #e2e8f0;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#f8fafc;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#2563eb;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#0d9488;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#f59e0b;"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>🔄 Dual Mode (Dark + Light)</h3>
+      <p>Soporte completo para ambos modos con switch manual (como ya tienes). El usuario elige según su preferencia o turno de trabajo. Más trabajo de desarrollo pero máxima flexibilidad.</p>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:linear-gradient(135deg, #0f172a 50%, #ffffff 50%);border:1px solid #334155;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#6366f1;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#10b981;"></span>
+        <span style="display:inline-block;width:40px;height:24px;border-radius:6px;background:#f59e0b;"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px; padding:16px; background:rgba(99,102,241,0.1); border-radius:8px;">
+  <p style="margin:0; font-size:14px; color:#94a3b8;">
+    💡 <strong>Mi recomendación:</strong> Opción C (Dual Mode). Ya tienes el toggle dark/light en tu app actual. Con Tailwind CSS v4, el dark mode es prácticamente gratis — solo agregas <code>dark:</code> a las clases. Además, los recepcionistas que trabajan turno noche lo agradecerán.
+  </p>
+</div>
