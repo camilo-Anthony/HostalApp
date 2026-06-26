@@ -72,22 +72,22 @@
             @if($overdueStays->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
-                    <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
+                    <thead class="sticky top-0 z-10 bg-hostal-surface text-2xs font-bold uppercase tracking-wider text-hostal-muted">
                         <tr>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Hab.</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Huésped</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Retraso</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border text-right"></th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Hab.</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Huésped</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Retraso</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border text-right"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hostal-border">
                         @foreach($overdueStays as $stay)
                         <tr class="hover:bg-hostal-elevated transition-colors">
-                            <td class="px-5 py-4 font-bold text-hostal-text">{{ $stay->room_number_snapshot }}</td>
-                            <td class="px-5 py-4">{{ $stay->guest_name }}</td>
-                            <td class="px-5 py-4 text-hostal-danger font-semibold">{{ $stay->estimated_checkout_at->diffForHumans(now(), true) }}</td>
-                            <td class="px-5 py-4 text-right">
-                                <x-button variant="ghost" href="{{ route('stays.show', $stay) }}">Gestionar</x-button>
+                            <td class="px-5 py-2.5 font-bold text-hostal-text">{{ $stay->room_number_snapshot }}</td>
+                            <td class="px-5 py-2.5 text-hostal-text/90">{{ $stay->guest_name }}</td>
+                            <td class="px-5 py-2.5 text-hostal-danger font-medium">{{ $stay->estimated_checkout_at->diffForHumans(now(), true) }}</td>
+                            <td class="px-5 py-1 text-right">
+                                <x-button variant="ghost" size="sm" href="{{ route('stays.show', $stay) }}">Gestionar</x-button>
                             </td>
                         </tr>
                         @endforeach
@@ -106,25 +106,25 @@
             @if($settlementsPending->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
-                    <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
+                    <thead class="sticky top-0 z-10 bg-hostal-surface text-2xs font-bold uppercase tracking-wider text-hostal-muted">
                         <tr>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border uppercase">Hab.</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Huésped</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Estado Cuenta</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border text-right"></th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Hab.</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Huésped</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Estado Cuenta</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border text-right"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hostal-border">
                         @foreach($settlementsPending as $s)
                         @php $b = $s->balance(); @endphp
                         <tr class="hover:bg-hostal-elevated transition-colors">
-                            <td class="px-5 py-4 font-bold text-hostal-text">{{ $s->room_number_snapshot }}</td>
-                            <td class="px-5 py-4">{{ $s->guest_name }}</td>
-                            <td class="px-5 py-4 font-semibold {{ $b < 0 ? 'text-hostal-info' : 'text-hostal-danger' }}">
-                                {{ $b < 0 ? 'REEMBOLSO: S/' : 'DEUDA: S/' }} {{ number_format(abs($b), 2) }}
+                            <td class="px-5 py-2.5 font-bold text-hostal-text">{{ $s->room_number_snapshot }}</td>
+                            <td class="px-5 py-2.5 text-hostal-text/90">{{ $s->guest_name }}</td>
+                            <td class="px-5 py-2.5 font-medium {{ $b < 0 ? 'text-hostal-info' : 'text-hostal-danger' }}">
+                                {{ $b < 0 ? 'Reembolso: S/' : 'Deuda: S/' }} {{ number_format(abs($b), 2) }}
                             </td>
-                            <td class="px-5 py-4 text-right">
-                                <x-button variant="warning" class="!px-3 !py-1 !text-xs !bg-hostal-warning/20 !text-hostal-warning border border-hostal-warning/30 hover:!bg-hostal-warning hover:!text-hostal-on-warning" href="{{ route('stays.show', $s) }}">Liquidar</x-button>
+                            <td class="px-5 py-1 text-right">
+                                <x-button variant="ghost" size="sm" class="!text-hostal-warning hover:!bg-hostal-warning/10" href="{{ route('stays.show', $s) }}">Liquidar</x-button>
                             </td>
                         </tr>
                         @endforeach
@@ -148,36 +148,36 @@
             @if($upcomingReservations->count() > 0)
             <div class="overflow-x-auto overflow-y-auto max-h-[45vh]">
                 <table class="w-full text-left text-sm text-hostal-text">
-                    <thead class="sticky top-0 z-10 bg-hostal-surface text-xs uppercase text-hostal-muted">
+                    <thead class="sticky top-0 z-10 bg-hostal-surface text-2xs font-bold uppercase tracking-wider text-hostal-muted">
                         <tr>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Hab.</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Cliente</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Llegada</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border">Estado</th>
-                            <th class="px-5 py-3 font-semibold pb-2 border-b border-hostal-border"></th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Hab.</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Cliente</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Llegada</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border">Estado</th>
+                            <th class="px-5 py-2.5 border-b border-hostal-border text-right"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hostal-border">
                         @foreach($upcomingReservations as $res)
                         <tr class="hover:bg-hostal-elevated transition-colors">
-                            <td class="px-5 py-3 font-bold">{{ $res->room_number_snapshot }}</td>
-                            <td class="px-5 py-3">{{ $res->client_name }}</td>
-                            <td class="px-5 py-3 text-hostal-muted">
+                            <td class="px-5 py-2.5 font-bold">{{ $res->room_number_snapshot }}</td>
+                            <td class="px-5 py-2.5 text-hostal-text/90">{{ $res->client_name }}</td>
+                            <td class="px-5 py-2.5 text-hostal-muted">
                                 @if($res->check_in_date->isToday())
-                                    <span class="text-hostal-success font-semibold">Hoy</span>
+                                    <span class="text-hostal-success font-medium">Hoy</span>
                                 @else
                                     {{ $res->check_in_date->format('d/m') }}
                                 @endif
                             </td>
-                            <td class="px-5 py-3">
+                            <td class="px-5 py-2.5">
                                 @php
                                     $map = ['pending' => 'warning', 'confirmed' => 'primary', 'cancelled' => 'danger'];
                                     $var = $map[$res->status] ?? 'default';
                                 @endphp
                                 <x-badge variant="{{ $var }}">{{ $res->status }}</x-badge>
                             </td>
-                            <td class="px-5 py-3 text-right">
-                                <x-button variant="ghost" href="{{ route('reservations.show', $res) }}">Ver</x-button>
+                            <td class="px-5 py-1 text-right">
+                                <x-button variant="ghost" size="sm" href="{{ route('reservations.show', $res) }}">Ver</x-button>
                             </td>
                         </tr>
                         @endforeach

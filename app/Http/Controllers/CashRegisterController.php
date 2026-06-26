@@ -28,7 +28,7 @@ class CashRegisterController extends Controller
         }
 
         // Liquidaciones Pendientes (Estadías finalizadas con balance != 0)
-        $settlementsPending = \App\Models\Stay::where('status', 'finished')->get()->filter(fn($s) => round($s->balance(), 2) !== 0.00);
+        $settlementsPending = \App\Models\Stay::where('status', 'finished')->with(['sales', 'cashMovements'])->get()->filter(fn($s) => round($s->balance(), 2) !== 0.00);
         $totalSettlementsToRefund = $settlementsPending->filter(fn($s) => $s->balance() < 0)->sum(fn($s) => abs($s->balance()));
         $totalSettlementsToCollect = $settlementsPending->filter(fn($s) => $s->balance() > 0)->sum(fn($s) => $s->balance());
 

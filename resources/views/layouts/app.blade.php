@@ -17,10 +17,8 @@
         })();
     </script>
 
-    <!-- Lucide Icons - pinned version for stability -->
+    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-
-
     <!-- Flash Messages (for SPA Form Interceptor) -->
     @if(session('success')) <meta name="flash-success" content="{{ session('success') }}"> @endif
     @if(session('error')) <meta name="flash-error" content="{{ session('error') }}"> @endif
@@ -76,7 +74,7 @@
             @include('layouts.partials.header')
 
             <!-- Main Content Area -->
-            <div class="flex-1 overflow-y-auto p-4 md:p-6 bg-transparent">
+            <div class="flex-1 overflow-y-auto p-4 md:p-6 bg-transparent text-sm">
                 @yield('content')
             </div>
 
@@ -91,7 +89,9 @@
     <!-- Initialize Lucide Icons & Persist Sidebar Scroll -->
     <script>
         function initIcons() {
-            if (typeof lucide !== 'undefined') lucide.createIcons();
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
         }
 
         // Save sidebar scroll before Livewire swaps the page
@@ -115,85 +115,6 @@
             const saved = sessionStorage.getItem('sidebarScroll');
             if (nav && saved) {
                 nav.scrollTop = parseInt(saved);
-            }
-        });
-
-        // Global SPA interceptor for all links
-        document.addEventListener('click', (e) => {
-            const link = e.target.closest('a');
-            if (!link || !window.Livewire) return;
-            
-            // Only intercept local links without target attributes or wire:navigate already set
-            if (link.href && 
-                link.href.startsWith(window.location.origin) && 
-                !link.hasAttribute('target') && 
-                !link.hasAttribute('download') &&
-                !link.hasAttribute('wire:navigate') &&
-                !link.hasAttribute('wire:navigate.hover') &&
-                !link.href.includes('#')) 
-            {
-                e.preventDefault();
-                Livewire.navigate(link.href);
-            }
-        });
-
-        // Global SPA Form Interceptor (PJAX-style)
-        document.addEventListener('submit', (e) => {
-            const form = e.target;
-            if (form.tagName === 'FORM' && form.method.toUpperCase() === 'POST' && !form.hasAttribute('data-no-ajax') && !form.hasAttribute('target')) {
-                // Ignore auth forms
-                if (form.action.includes('/logout') || form.action.includes('/login')) return;
-                
-                e.preventDefault();
-                
-                const btn = form.querySelector('button[type="submit"]');
-                if (btn) {
-                    btn.style.opacity = '0.5';
-                    btn.style.pointerEvents = 'none';
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Procesando...';
-                    initIcons();
-                }
-
-                fetch(form.action, {
-                    method: form.method,
-                    body: new FormData(form),
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                }).then(res => {
-                    window.history.pushState({}, '', res.url);
-                    return res.text();
-                }).then(html => {
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-                    
-                    const currentMain = document.querySelector('main');
-                    const newMain = doc.querySelector('main');
-                    
-                    if (currentMain && newMain) {
-                        currentMain.innerHTML = newMain.innerHTML;
-                        
-                        // Handle Flashes via meta tags
-                        ['success', 'error', 'warning'].forEach(type => {
-                            const meta = doc.querySelector(`meta[name="flash-${type}"]`);
-                            if (meta) window.dispatchEvent(new CustomEvent('notify', { detail: { type: type, message: meta.content } }));
-                        });
-                        
-                        const errMeta = doc.querySelector('meta[name="flash-errors"]');
-                        if (errMeta) {
-                            window.dispatchEvent(new CustomEvent('notify', { detail: { type: 'error', message: 'Por favor corrige los siguientes errores:', errors: JSON.parse(errMeta.content), timeout: 0 } }));
-                        }
-                        
-                        // Update CSRF token if present
-                        const newCsrf = doc.querySelector('meta[name="csrf-token"]');
-                        const oldCsrf = document.querySelector('meta[name="csrf-token"]');
-                        if (newCsrf && oldCsrf) oldCsrf.content = newCsrf.content;
-                        
-                        initIcons();
-                    } else {
-                        window.location.reload();
-                    }
-                }).catch(() => {
-                    window.location.reload();
-                });
             }
         });
 
